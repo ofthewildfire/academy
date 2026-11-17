@@ -1,1 +1,15 @@
 v1.0.1: First version of Academy
+v1.0.2:
+    - 'Create categories and org tables'
+    - create_categories_table.php
+    - create_organizations_table.php
+v1.0.3:
+    - 'Create courses and nodes tables'
+    - create_courses_table.php
+    - create_nodes_table.php
+v1.0.4:
+    - 'Create membership, enrollment and progress tables'
+    - create_organization_members_table.php
+    - create_enrollments_table.php
+    - create_lessons_views_table.php
+
