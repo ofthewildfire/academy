@@ -1,0 +1,31 @@
+# ===================================
+#  Form Behavior Config
+# ===================================
+
+# Record name
+name: Course
+
+# Model Form Field configuration
+form: $/niainteractive/academy/models/course/fields.yaml
+
+# Model Class name
+modelClass: NiaInteractive\Academy\Models\Course
+
+# Default redirect location
+defaultRedirect: niainteractive/academy/courses
+
+# Create page
+create:
+    title: backend::lang.form.create_title
+    redirect: niainteractive/academy/courses/update/:id
+    redirectClose: niainteractive/academy/courses
+
+# Update page
+update:
+    title: backend::lang.form.update_title
+    redirect: niainteractive/academy/courses
+    redirectClose: niainteractive/academy/courses
+
+# Preview page
+preview:
+    title: backend::lang.form.preview_title

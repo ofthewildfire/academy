@@ -1,0 +1,31 @@
+# ===================================
+#  Form Behavior Config
+# ===================================
+
+# Record name
+name: Enrollment
+
+# Model Form Field configuration
+form: $/niainteractive/academy/models/enrollment/fields.yaml
+
+# Model Class name
+modelClass: NiaInteractive\Academy\Models\Enrollment
+
+# Default redirect location
+defaultRedirect: niainteractive/academy/enrollments
+
+# Create page
+create:
+    title: backend::lang.form.create_title
+    redirect: niainteractive/academy/enrollments/update/:id
+    redirectClose: niainteractive/academy/enrollments
+
+# Update page
+update:
+    title: backend::lang.form.update_title
+    redirect: niainteractive/academy/enrollments
+    redirectClose: niainteractive/academy/enrollments
+
+# Preview page
+preview:
+    title: backend::lang.form.preview_title

@@ -1,0 +1,31 @@
+# ===================================
+#  Form Behavior Config
+# ===================================
+
+# Record name
+name: Category
+
+# Model Form Field configuration
+form: $/niainteractive/academy/models/category/fields.yaml
+
+# Model Class name
+modelClass: NiaInteractive\Academy\Models\Category
+
+# Default redirect location
+defaultRedirect: niainteractive/academy/categories
+
+# Create page
+create:
+    title: backend::lang.form.create_title
+    redirect: niainteractive/academy/categories/update/:id
+    redirectClose: niainteractive/academy/categories
+
+# Update page
+update:
+    title: backend::lang.form.update_title
+    redirect: niainteractive/academy/categories
+    redirectClose: niainteractive/academy/categories
+
+# Preview page
+preview:
+    title: backend::lang.form.preview_title
