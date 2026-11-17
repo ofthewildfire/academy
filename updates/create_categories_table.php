@@ -18,6 +18,12 @@ return new class extends Migration
     {
         Schema::create('niainteractive_academy_categories', function(Blueprint $table) {
             $table->id();
+            $table->string('code', 10)->nullable();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->integer('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

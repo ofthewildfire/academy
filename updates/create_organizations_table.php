@@ -18,6 +18,11 @@ return new class extends Migration
     {
         Schema::create('niainteractive_academy_organizations', function(Blueprint $table) {
             $table->id();
+            $table->foreignId('parent_id')->nullable()->constrained('niainteractive_academy_organizations')->nullOnDelete();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->text('contact_info')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

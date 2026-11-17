@@ -18,7 +18,11 @@ return new class extends Migration
     {
         Schema::create('niainteractive_academy_lesson_views', function(Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->unsignedBigInteger('user_id');
+            $table->foreignId('node_id')->constrained('niainteractive_academy_nodes')->cascadeOnDelete();
+            $table->timestamp('first_viewed_at')->useCurrent();
+
+            $table->unique(['user_id', 'node_id']);
         });
     }
 

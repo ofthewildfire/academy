@@ -18,7 +18,14 @@ return new class extends Migration
     {
         Schema::create('niainteractive_academy_enrollments', function(Blueprint $table) {
             $table->id();
+            $table->foreignId('course_id')->constrained('niainteractive_academy_courses')->cascadeOnDelete();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->foreignId('organization_id')->nullable()->constrained('niainteractive_academy_organizations')->cascadeOnDelete();
             $table->timestamps();
+
+            $table->unique(['course_id', 'user_id']);
+            $table->unique(['course_id', 'organization_id']);
+            $table->index('user_id');
         });
     }
 

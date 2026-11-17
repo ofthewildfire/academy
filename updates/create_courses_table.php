@@ -18,7 +18,19 @@ return new class extends Migration
     {
         Schema::create('niainteractive_academy_courses', function(Blueprint $table) {
             $table->id();
+            $table->foreignId('organization_id')->nullable()->constrained('niainteractive_academy_organizations')->restrictOnDelete();
+            $table->foreignId('category_id')->constrained('niainteractive_academy_categories')->restrictOnDelete();
+            $table->unsignedBigInteger('author_id')->nullable();
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->string('brief', 300)->nullable();
+            $table->longText('description')->nullable();
+            $table->string('visibility', 10)->default('private');
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
             $table->timestamps();
+
+            $table->index(['category_id', 'visibility', 'is_active', 'sort_order']);
         });
     }
 
