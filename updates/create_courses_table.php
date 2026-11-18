@@ -30,7 +30,6 @@ return new class extends Migration
             $table->integer('sort_order')->default(0);
             $table->timestamps();
 
-            $table->index(['category_id', 'visibility', 'is_active', 'sort_order']);
         });
     }
 

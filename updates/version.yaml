@@ -11,5 +11,5 @@ v1.0.4:
     - 'Create membership, enrollment and progress tables'
     - create_organization_members_table.php
     - create_enrollments_table.php
-    - create_lessons_views_table.php
+    - create_lesson_views_table.php
 

@@ -24,7 +24,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['course_id', 'user_id']);
-            $table->unique(['course_id', 'organization_id']);
+            $table->unique(['course_id', 'organization_id'], 'enrollments_course_org_unique');
             $table->index('user_id');
         });
     }

@@ -18,12 +18,13 @@ return new class extends Migration
     {
         Schema::create('niainteractive_academy_organization_members', function(Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained('niainteractive_academy_organizations')->cascadeOnDelete();
+            $table->unsignedBigInteger('organization_id');
+            $table->foreign('organization_id', 'org_members_org_fk')->references('id')->on('niainteractive_academy_organizations')->cascadeOnDelete();
             $table->unsignedBigInteger('user_id');
             $table->string('role', 10)->default('member');
             $table->timestamps();
 
-            $table->unique(['organization_id', 'user_id']);
+            $table->unique(['organization_id', 'user_id'], 'org_members_org_user_unique');
             $table->index('user_id');
         });
     }

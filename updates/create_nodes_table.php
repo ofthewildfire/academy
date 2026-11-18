@@ -31,7 +31,6 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['course_id', 'slug']);
-            $table->index(['course_id', 'parent_id', 'sort_order']);
         });
     }
 
