@@ -56,7 +56,7 @@ class Plugin extends PluginBase
      */
     public function registerPermissions()
     {
-        return []; // Remove this line to activate
+//        return []; // Remove this line to activate
 
         return [
             'niainteractive.academy.some_permission' => [
@@ -74,10 +74,53 @@ class Plugin extends PluginBase
         return [
             'academy' => [
                 'label' => 'Academy',
-                'url' => Backend::url('niainteractive/academy/mycontroller'),
+                'url' => Backend::url('niainteractive/academy/Organizations'),
                 'icon' => 'icon-leaf',
                 'permissions' => ['niainteractive.academy.*'],
                 'order' => 500,
+                'sideMenu' => [
+                    'content' => [
+                        'label' => 'Content',
+                        'itemType' => 'section',
+                    ],
+                    'categories' => [
+                        'label' => 'Categories',
+                        'icon' => 'icon-folder',
+                        'url' => Backend::url('niainteractive/academy/categories'),
+                        'permissions' => ['niainteractive.academy.*'],
+                    ],
+                    'courses' => [
+                        'label' => 'Courses',
+                        'icon' => 'icon-book',
+                        'url' => Backend::url('niainteractive/academy/courses'),
+                        'permissions' => ['niainteractive.academy.*'],
+                    ],
+                    'lessons' => [
+                        'label' => 'Lessons',
+                        'icon' => 'icon-list',
+                        'url' => Backend::url('niainteractive/academy/nodes'),
+                        'permissions' => ['niainteractive.academy.*'],
+                    ],
+
+                    'people' => [
+                        'label' => 'People',
+                        'itemType' => 'section',
+                    ],
+                    'organizations' => [
+                        'label' => 'Organizations',
+                        'icon' => 'icon-users',
+                        'url' => Backend::url('niainteractive/academy/organizations'),
+                        'permissions' => ['niainteractive.academy.*'],
+                    ],
+                    'enrollments' => [
+                        'label' => 'Enrollments',
+                        'icon' => 'icon-graduation-cap',
+                        'url' => Backend::url('niainteractive/academy/enrollments'),
+                        'permissions' => ['niainteractive.academy.*'],
+                    ],
+
+                    'divider' => ['itemType' => 'ruler'],
+                ],
             ],
         ];
     }
