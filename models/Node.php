@@ -13,7 +13,9 @@ use NiaInteractive\Academy\Classes\Visibility;
 class Node extends Model
 {
     use \October\Rain\Database\Traits\Validation;
+    use \October\Rain\Database\Traits\Sluggable;
 
+    protected $slugs = ['slug' => 'title'];
     protected $guarded = ['id'];
     /**
      * @var string table name
@@ -26,6 +28,7 @@ class Node extends Model
     public $rules = [
         'title' => ['required'],
         'type' => ['required'],
+        'slug' => ['unique'],
     ];
 
     public $belongsTo = [
