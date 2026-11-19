@@ -10,14 +10,27 @@ use Model;
 class Category extends Model
 {
     use \October\Rain\Database\Traits\Validation;
+    use \October\Rain\Database\Traits\Sluggable;
 
+    protected $slugs = ['slug' => 'name'];
+    protected $guarded = ['id'];
     /**
      * @var string table name
      */
     public $table = 'niainteractive_academy_categories';
 
+    public $hasMany = [
+        'courses' => [\NiaInteractive\Academy\Models\Course::class],
+    ];
+
     /**
      * @var array rules for validation
      */
-    public $rules = [];
+    public $rules = [
+        'slug' => ['unique']
+    ];
+
+    public $attachOne = [
+      'category_poster' => ['\System\Models\File']
+    ];
 }

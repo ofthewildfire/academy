@@ -11,6 +11,7 @@ class Node extends Model
 {
     use \October\Rain\Database\Traits\Validation;
 
+    protected $guarded = ['id'];
     /**
      * @var string table name
      */
@@ -20,4 +21,21 @@ class Node extends Model
      * @var array rules for validation
      */
     public $rules = [];
+
+    public $belongsTo = [
+        'course' => [\NiaInteractive\Academy\Models\Course::class],
+        'parent' => [\NiaInteractive\Academy\Models\Node::class, 'key' => 'parent_id'],
+    ];
+
+    public $hasMany = [
+        'children' => [\NiaInteractive\Academy\Models\Node::class, 'key' => 'parent_id'],
+        'views' => [\NiaInteractive\Academy\Models\LessonView::class],
+    ];
+
+    public $attachMany = [
+        'attachments' => ['\System\Models\File'],
+    ];
+
 }
+
+

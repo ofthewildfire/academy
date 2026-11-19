@@ -10,7 +10,7 @@ use Model;
 class Enrollment extends Model
 {
     use \October\Rain\Database\Traits\Validation;
-
+    protected $guarded = ['id'];
     /**
      * @var string table name
      */
@@ -20,4 +20,9 @@ class Enrollment extends Model
      * @var array rules for validation
      */
     public $rules = [];
+
+    public $belongsTo = [
+      'course' => [\NiaInteractive\Academy\Models\Course::class],
+      'organization' => [\NiaInteractive\Academy\Models\Organization::class]
+    ];
 }
