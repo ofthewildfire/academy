@@ -10,7 +10,11 @@ use Model;
 class Course extends Model
 {
     use \October\Rain\Database\Traits\Validation;
+    use \October\Rain\Database\Traits\Sluggable;
+//    use NiaInteractive\Academy\Classes\Visibility;
 
+    protected $slugs = ['slug' => 'title'];
+    protected $guarded = ['id'];
     /**
      * @var string table name
      */
@@ -19,5 +23,23 @@ class Course extends Model
     /**
      * @var array rules for validation
      */
-    public $rules = [];
+    public $rules = [
+        'slug' => ['unique'],
+    ];
+
+
+    public $belongsTo = [
+        'category' => [\NiaInteractive\Academy\Models\Category::class],
+        'organization' => [\NiaInteractive\Academy\Models\Organization::class],
+    ];
+
+    public $hasMany = [
+      'nodes' => [\NiaInteractive\Academy\Models\Node::class],
+      'enrollments' => [\NiaInteractive\Academy\Models\Enrollment::class]
+    ];
+
+    public $attachOne = [
+        'course_poster' => ['\System\Models\File']
+    ];
+
 }

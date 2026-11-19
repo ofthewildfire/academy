@@ -1,7 +1,7 @@
 <?php namespace NiaInteractive\Academy\Models;
 
 use Model;
-
+use NiaInteractive\Academy\Classes\MemberRole;
 /**
  * OrganizationMember Model
  *
@@ -11,6 +11,7 @@ class OrganizationMember extends Model
 {
     use \October\Rain\Database\Traits\Validation;
 
+    protected $guarded = ['id'];
     /**
      * @var string table name
      */
@@ -20,4 +21,8 @@ class OrganizationMember extends Model
      * @var array rules for validation
      */
     public $rules = [];
+
+    public $belongsTo = [
+      'organization' => [\NiaInteractive\Academy\Models\Organization::class]
+    ];
 }

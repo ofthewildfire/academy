@@ -10,7 +10,7 @@ use Model;
 class LessonView extends Model
 {
     use \October\Rain\Database\Traits\Validation;
-
+    protected $guarded = ['id'];
     /**
      * @var string table name
      */
@@ -20,4 +20,8 @@ class LessonView extends Model
      * @var array rules for validation
      */
     public $rules = [];
+
+    public $belongsTo = [
+        'node' => [\NiaInteractive\Academy\Models\Node::class]
+    ];
 }
