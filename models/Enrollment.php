@@ -1,6 +1,7 @@
 <?php namespace NiaInteractive\Academy\Models;
 
 use Model;
+use October\Rain\Exception\ValidationException;
 
 /**
  * Enrollment Model
@@ -25,4 +26,15 @@ class Enrollment extends Model
       'course' => [\NiaInteractive\Academy\Models\Course::class],
       'organization' => [\NiaInteractive\Academy\Models\Organization::class]
     ];
+
+
+    public function beforeSave()
+    {
+        $hasUser = !empty($this->user_id);
+        $hasOrg = !empty($this->organization_id);
+
+        if ($hasUser === $hasOrg) {
+            throw new ValidationException(['user_id' => 'An enrollment is for a user or an organization, not both and not neither.']);
+        }
+    }
 }

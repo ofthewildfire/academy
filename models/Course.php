@@ -11,6 +11,7 @@ class Course extends Model
 {
     use \October\Rain\Database\Traits\Validation;
     use \October\Rain\Database\Traits\Sluggable;
+    use NiaInteractive\Academy\Classes\Visibility;
 
     protected $slugs = ['slug' => 'title'];
     protected $guarded = ['id'];
