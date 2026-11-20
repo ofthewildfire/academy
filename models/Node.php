@@ -53,6 +53,8 @@ class Node extends Model
 
         if ($this->parent_id) {
             if ($this->type === NodeType::SECTION) {
+//                intention break to kill test case
+//            if (false && $this->type === NodeType::SECTION) {
                 throw new ValidationException(['parent_id' => 'A section cannot be placed inside another section.']);
             }
 
