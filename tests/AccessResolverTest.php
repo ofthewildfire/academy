@@ -1,5 +1,6 @@
 <?php namespace NiaInteractive\Academy\Tests;
 
+
 use NiaInteractive\Academy\Classes\AccessLevel;
 use NiaInteractive\Academy\Classes\AccessResolver;
 use NiaInteractive\Academy\Classes\MemberRole;
@@ -9,6 +10,8 @@ use NiaInteractive\Academy\Models\Course;
 use NiaInteractive\Academy\Models\Enrollment;
 use NiaInteractive\Academy\Models\Organization;
 use NiaInteractive\Academy\Models\OrganizationMember;
+use NiaInteractive\Academy\Classes\NodeType;
+use NiaInteractive\Academy\Models\Node;
 
 require_once __DIR__ . '/AcademyTest.php';
 
@@ -34,7 +37,7 @@ class AccessResolverTest extends AcademyTest
             'organization_id' => $this->orgA->id,
             'title' => 'Access course',
             'visibility' => $visibility,
-        ]);
+        ])->fresh();
     }
 
     // returns [user id, is platform admin].
@@ -105,5 +108,157 @@ class AccessResolverTest extends AcademyTest
             'platform admin, listed'  => ['platform-admin', Visibility::LISTED, AccessLevel::EDIT],
             'platform admin, private' => ['platform-admin', Visibility::PRIVATE, AccessLevel::EDIT],
         ];
+    }
+
+    protected function makeLesson($courseVisibility, $lessonVisibility)
+    {
+        $course = $this->makeCourse($courseVisibility);
+
+        $lesson = Node::create([
+            'course_id' => $course->id,
+            'type' => NodeType::LESSON,
+            'title' => 'Access lesson',
+            'visibility' => $lessonVisibility,
+        ]);
+
+        return [$course, $lesson->fresh()];
+    }
+
+    /**
+     * @dataProvider lessonCells
+     */
+    public function testLessonAccess($viewerName, $courseVisibility, $lessonVisibility, $expected)
+    {
+        [$course, $lesson] = $this->makeLesson($courseVisibility, $lessonVisibility);
+        [$userId, $isAdmin] = $this->viewer($viewerName, $course);
+
+        $level = (new AccessResolver)->lessonLevel($lesson, $userId, $isAdmin);
+
+        $this->assertEquals($expected, $level);
+    }
+
+    public static function lessonCells()
+    {
+        return [
+            'no own visibility, public course'  => ['anonymous', Visibility::PUBLIC, null, AccessLevel::READ],
+            'no own visibility, listed course'  => ['anonymous', Visibility::LISTED, null, AccessLevel::CARD],
+            'no own visibility, private course' => ['anonymous', Visibility::PRIVATE, null, AccessLevel::HIDDEN],
+            'public lesson in a listed course'  => ['anonymous', Visibility::LISTED, Visibility::PUBLIC, AccessLevel::READ],
+            'public lesson in a private course' => ['anonymous', Visibility::PRIVATE, Visibility::PUBLIC, AccessLevel::READ],
+            'private lesson in a public course' => ['anonymous', Visibility::PUBLIC, Visibility::PRIVATE, AccessLevel::HIDDEN],
+            'listed lesson in a public course'  => ['anonymous', Visibility::PUBLIC, Visibility::LISTED, AccessLevel::CARD],
+            'enrolled reads a private lesson'   => ['enrolled-directly', Visibility::PUBLIC, Visibility::PRIVATE, AccessLevel::READ],
+            'org admin edits any lesson'        => ['org-admin', Visibility::PRIVATE, Visibility::PRIVATE, AccessLevel::EDIT],
+            'platform admin edits any lesson'   => ['platform-admin', Visibility::PRIVATE, Visibility::PRIVATE, AccessLevel::EDIT],
+        ];
+    }
+
+    /**
+     * @dataProvider archivedCells
+     */
+    public function testArchivedCourse($viewerName, $expected)
+    {
+        $course = $this->makeCourse(Visibility::PUBLIC);
+        $course->is_active = false;
+        $course->save();
+        [$userId, $isAdmin] = $this->viewer($viewerName, $course);
+
+        $level = (new AccessResolver)->courseLevel($course, $userId, $isAdmin);
+
+        $this->assertEquals($expected, $level);
+    }
+
+    public static function archivedCells()
+    {
+        return [
+            'anonymous'         => ['anonymous', AccessLevel::HIDDEN],
+            'signed-in'         => ['signed-in', AccessLevel::HIDDEN],
+            'enrolled directly' => ['enrolled-directly', AccessLevel::HIDDEN],
+            'enrolled via org'  => ['enrolled-via-org', AccessLevel::HIDDEN],
+            'org admin'         => ['org-admin', AccessLevel::EDIT],
+            'platform admin'    => ['platform-admin', AccessLevel::EDIT],
+        ];
+    }
+
+    public function testArchivedLessonIsHiddenFromAnEnrolledStudent()
+    {
+        [$course, $lesson] = $this->makeLesson(Visibility::PUBLIC, null);
+        $lesson->is_active = false;
+        $lesson->save();
+        [$userId, $isAdmin] = $this->viewer('enrolled-directly', $course);
+
+        $level = (new AccessResolver)->lessonLevel($lesson, $userId, $isAdmin);
+
+        $this->assertEquals(AccessLevel::HIDDEN, $level);
+    }
+
+    public function testArchivedLessonCanStillBeEditedByTheOrgAdmin()
+    {
+        [$course, $lesson] = $this->makeLesson(Visibility::PUBLIC, null);
+        $lesson->is_active = false;
+        $lesson->save();
+        [$userId, $isAdmin] = $this->viewer('org-admin', $course);
+
+        $level = (new AccessResolver)->lessonLevel($lesson, $userId, $isAdmin);
+
+        $this->assertEquals(AccessLevel::EDIT, $level);
+    }
+
+    public function testLessonInAnArchivedCourseIsHidden()
+    {
+        [$course, $lesson] = $this->makeLesson(Visibility::PUBLIC, null);
+        $course->is_active = false;
+        $course->save();
+        [$userId, $isAdmin] = $this->viewer('enrolled-directly', $course);
+
+        $level = (new AccessResolver)->lessonLevel($lesson, $userId, $isAdmin);
+
+        $this->assertEquals(AccessLevel::HIDDEN, $level);
+    }
+
+    public function testRetiredOwnerGrantsNoEditRights()
+    {
+        $course = $this->makeCourse(Visibility::PRIVATE);
+        [$userId, $isAdmin] = $this->viewer('org-admin', $course);
+        $this->orgA->is_active = false;
+        $this->orgA->save();
+
+        $level = (new AccessResolver)->courseLevel($course, $userId, $isAdmin);
+
+        $this->assertEquals(AccessLevel::HIDDEN, $level);
+    }
+
+    public function testRetiredOrganizationGrantsNoCascadeAccess()
+    {
+        $course = $this->makeCourse(Visibility::PRIVATE);
+        [$userId, $isAdmin] = $this->viewer('enrolled-via-org', $course);
+        $this->orgB->is_active = false;
+        $this->orgB->save();
+
+        $level = (new AccessResolver)->courseLevel($course, $userId, $isAdmin);
+
+        $this->assertEquals(AccessLevel::HIDDEN, $level);
+    }
+
+    public function testAnonymousVisitorDoesNotInheritAnOrganizationEnrollment()
+    {
+        $course = $this->makeCourse(Visibility::PRIVATE);
+        Enrollment::create(['course_id' => $course->id, 'organization_id' => $this->orgB->id]);
+
+        $level = (new AccessResolver)->courseLevel($course, null, false);
+
+        $this->assertEquals(AccessLevel::HIDDEN, $level);
+    }
+
+    public function testEnrolledBothWaysStillJustReads()
+    {
+        $course = $this->makeCourse(Visibility::PRIVATE);
+        OrganizationMember::create(['organization_id' => $this->orgB->id, 'user_id' => 15, 'role' => MemberRole::MEMBER]);
+        Enrollment::create(['course_id' => $course->id, 'organization_id' => $this->orgB->id]);
+        Enrollment::create(['course_id' => $course->id, 'user_id' => 15]);
+
+        $level = (new AccessResolver)->courseLevel($course, 15, false);
+
+        $this->assertEquals(AccessLevel::READ, $level);
     }
 }

@@ -1,9 +1,8 @@
-<?php
-
-namespace NiaInteractive\Academy\Classes;
+<?php namespace NiaInteractive\Academy\Classes;
 
 use NiaInteractive\Academy\Models\Course;
 use NiaInteractive\Academy\Models\Enrollment;
+use NiaInteractive\Academy\Models\Node;
 use NiaInteractive\Academy\Models\Organization;
 use NiaInteractive\Academy\Models\OrganizationMember;
 
@@ -11,34 +10,45 @@ class AccessResolver
 {
     public function courseLevel(Course $course, $userId, bool $isAdmin)
     {
-        // Rule 1: platform admins can do everything.
+        return $this->levelFor($course, $course->visibility, !$course->is_active, $userId, $isAdmin);
+    }
+
+    public function lessonLevel(Node $lesson, $userId, bool $isAdmin)
+    {
+        $course = $lesson->course;
+        $visibility = $lesson->visibility ?? $course->visibility;
+        $archived = !$course->is_active || !$lesson->is_active;
+
+        return $this->levelFor($course, $visibility, $archived, $userId, $isAdmin);
+    }
+
+    protected function levelFor(Course $course, $visibility, bool $archived, $userId, bool $isAdmin)
+    {
         if ($isAdmin) {
             return AccessLevel::EDIT;
         }
 
-        // Rules 2 and 3 only make sense for a signed-in user.
-        if ($userId !== null) {
-            if ($this->canEdit($course, $userId)) {
-                return AccessLevel::EDIT;
-            }
-
-            if ($this->isEnrolled($course, $userId)) {
-                return AccessLevel::READ;
-            }
+        if ($userId !== null && $this->canEdit($course, $userId)) {
+            return AccessLevel::EDIT;
         }
 
-        // Rule 4: everyone else gets whatever the course's visibility allows.
-        return $this->levelFromVisibility($course->visibility);
+        if ($archived) {
+            return AccessLevel::HIDDEN;
+        }
+
+        if ($userId !== null && $this->isEnrolled($course, $userId)) {
+            return AccessLevel::READ;
+        }
+
+        return $this->levelFromVisibility($visibility);
     }
 
     protected function canEdit(Course $course, $userId)
     {
-        // An Academy-wide course has no owner, so only platform admins can edit it.
         if (!$course->organization_id) {
             return false;
         }
 
-        // The owning organization must still be active.
         $ownerIsActive = Organization::where('id', $course->organization_id)
             ->where('is_active', true)
             ->exists();
@@ -55,12 +65,9 @@ class AccessResolver
 
     protected function isEnrolled(Course $course, $userId)
     {
-        // The organizations this user belongs to, keeping only the active ones.
         $memberOf = OrganizationMember::where('user_id', $userId)->pluck('organization_id');
         $activeOrgIds = Organization::whereIn('id', $memberOf)->where('is_active', true)->pluck('id');
 
-        // Enrolled directly, or through one of those organizations.
-        // The or-condition sits inside a group so it cannot escape the course filter.
         return Enrollment::where('course_id', $course->id)
             ->where(function ($query) use ($userId, $activeOrgIds) {
                 $query->where('user_id', $userId)
@@ -78,18 +85,3 @@ class AccessResolver
         };
     }
 }
-
-
-
-
-//namespace NiaInteractive\Academy\Classes;
-//
-//use NiaInteractive\Academy\Models\Course;
-//
-//class AccessResolver
-//{
-//    public function courseLevel(Course $course, $userId, bool $isAdmin)
-//    {
-//        return AccessLevel::HIDDEN;
-//    }
-//}
