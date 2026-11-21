@@ -27,7 +27,9 @@ class Category extends Model
      * @var array rules for validation
      */
     public $rules = [
-        'slug' => ['unique']
+        'slug' => ['unique'],
+        'name' => ['required'],
+        'code' => ['max:10'],
     ];
 
     public $attachOne = [

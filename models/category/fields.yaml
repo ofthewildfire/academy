@@ -3,6 +3,39 @@
 # ===================================
 
 fields:
-    id:
-        label: ID
-        disabled: true
+    name:
+        label: Name
+        type: text
+        span: left
+        required: true
+    code:
+        label: Code
+        type: text
+        span: right
+        comment: Optional numbering such as 000, 100, 200
+    slug:
+        label: Slug
+        type: text
+        context: update
+        comment: The web address part. Changing it can break links
+    description:
+        label: Description
+        type: textarea
+        size: small
+    category_poster:
+        label: Poster
+        type: fileupload
+        mode: image
+        imageWidth: 200
+        imageHeight: 200
+        span: left
+    sort_order:
+        label: Sort order
+        type: number
+        span: left
+        default: 0
+    is_active:
+        label: Active
+        type: switch
+        span: right
+        default: true
