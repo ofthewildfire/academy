@@ -40,4 +40,18 @@ class CategoryTest extends AcademyTest
 
         $second->save();
     }
+
+    public function testNameIsRequired()
+    {
+        $this->expectException(ModelException::class);
+
+        Category::create(['code' => '100']);
+    }
+
+    public function testCodeLongerThanTenCharactersIsRefused()
+    {
+        $this->expectException(ModelException::class);
+
+        Category::create(['name' => 'Long code', 'code' => '12345678901']);
+    }
 }
