@@ -90,4 +90,53 @@ class NodeTest extends AcademyTest
 
         Node::create(['type' => 'lesson', 'title' => 'No course']);
     }
+
+    public function testLessonBodyKeepsIframeAndCodeBlockUntouched()
+    {
+        $html = '<p>Intro</p><iframe src="https://example.com/embed" width="560" height="315"></iframe><pre><code>&lt;div&gt;</code></pre>';
+
+        $lesson = Node::create([
+            'parent_id' => $this->section->id,
+            'type' => 'lesson',
+            'title' => 'Embeds',
+            'content' => $html,
+        ]);
+
+        $this->assertEquals($html, $lesson->fresh()->content);
+    }
+
+    public function testLessonVisibilityCanBeLeftToInherit()
+    {
+        $lesson = Node::create([
+            'parent_id' => $this->section->id,
+            'type' => 'lesson',
+            'title' => 'Inherits',
+        ]);
+
+        $this->assertNull($lesson->fresh()->visibility);
+    }
+
+    public function testUnknownVisibilityIsRefused()
+    {
+        $this->expectException(ValidationException::class);
+
+        Node::create([
+            'parent_id' => $this->section->id,
+            'type' => 'lesson',
+            'title' => 'Odd visibility',
+            'visibility' => 'secret',
+        ]);
+    }
+
+    public function testBlankVisibilityIsStoredAsNull()
+    {
+        $lesson = Node::create([
+            'parent_id' => $this->section->id,
+            'type' => 'lesson',
+            'title' => 'Blank visibility',
+            'visibility' => '',
+        ]);
+
+        $this->assertNull($lesson->fresh()->visibility);
+    }
 }

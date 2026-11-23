@@ -51,10 +51,16 @@ class Node extends Model
             throw new ValidationException(['type' => 'The type must be a section or a lesson.']);
         }
 
+        if ($this->visibility === '') {
+            $this->visibility = null;
+        }
+
+        if ($this->visibility !== null && !in_array($this->visibility, Visibility::all(), true)) {
+            throw new ValidationException(['visibility' => 'Choose public, listed or private, or leave it empty to use the course setting.']);
+        }
+
         if ($this->parent_id) {
             if ($this->type === NodeType::SECTION) {
-//                intention break to kill test case
-//            if (false && $this->type === NodeType::SECTION) {
                 throw new ValidationException(['parent_id' => 'A section cannot be placed inside another section.']);
             }
 
@@ -83,7 +89,34 @@ class Node extends Model
             throw new ValidationException(['course_id' => 'A node cannot be moved to another course.']);
         }
     }
+    public function scopeSections($query)
+    {
+        return $query->where('type', NodeType::SECTION);
+    }
 
+    public function getSelectLabelAttribute()
+    {
+        $course = $this->course ? $this->course->title : 'No course';
+
+        return $course . ': ' . $this->title;
+    }
+
+    public function getTypeOptions()
+    {
+        return [
+            NodeType::LESSON => 'Lesson',
+            NodeType::SECTION => 'Section (groups lessons)',
+        ];
+    }
+
+    public function getVisibilityOptions()
+    {
+        return [
+            Visibility::PUBLIC => 'Public: in the catalog, readable by anyone',
+            Visibility::LISTED => 'Listed: in the catalog, enrollment needed to read',
+            Visibility::PRIVATE => 'Private: hidden, enrolled people only',
+        ];
+    }
 }
 
 

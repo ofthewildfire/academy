@@ -3,6 +3,27 @@
 # ===================================
 
 columns:
-    id:
-        label: ID
+    title:
+        label: Title
         searchable: true
+        sortable: true
+    type:
+        label: Type
+        sortable: true
+    course:
+        label: Course
+        relation: course
+        select: title
+        sortable: true
+    parent:
+        label: Section
+        relation: parent
+        select: title
+    visibility:
+        label: Visibility
+    sort_order:
+        label: Order
+        sortable: true
+    is_active:
+        label: Active
+        type: switch
