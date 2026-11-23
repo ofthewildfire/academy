@@ -1,6 +1,8 @@
 <?php namespace NiaInteractive\Academy\Models;
 
 use Model;
+use NiaInteractive\Academy\Classes\Visibility;
+use October\Rain\Exception\ValidationException;
 
 /**
  * Course Model
@@ -25,6 +27,8 @@ class Course extends Model
      */
     public $rules = [
         'slug' => ['unique'],
+        'title' => ['required'],
+        'category_id' => ['required'],
     ];
 
 
@@ -41,5 +45,21 @@ class Course extends Model
     public $attachOne = [
         'course_poster' => ['\System\Models\File']
     ];
+
+    public function beforeSave()
+    {
+        if ($this->visibility !== null && !in_array($this->visibility, Visibility::all(), true)) {
+            throw new ValidationException(['visibility' => 'Choose public, listed or private.']);
+        }
+    }
+
+    public function getVisibilityOptions()
+    {
+        return [
+            Visibility::PUBLIC => 'Public: in the catalog, readable by anyone',
+            Visibility::LISTED => 'Listed: in the catalog, enrollment needed to read',
+            Visibility::PRIVATE => 'Private: hidden, enrolled people only',
+        ];
+    }
 
 }
