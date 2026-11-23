@@ -1,0 +1,30 @@
+<h1>{{ course.title }}</h1>
+
+{% if course.course_poster %}
+<img src="{{ course.course_poster.path }}" alt="{{ course.title }}" width="300">
+{% endif %}
+
+{% if course.brief %}<p><strong>{{ course.brief }}</strong></p>{% endif %}
+
+{% if level == 'card' %}<p>Enrollment is needed to read the lessons.</p>{% endif %}
+
+<div>{{ course.description|raw }}</div>
+
+<h2>Outline</h2>
+
+{% for entry in tree %}
+{% if entry.type == 'section' %}
+<h3>{{ entry.node.title }}</h3>
+<ul>
+    {% for lesson in entry.lessons %}
+    <li>{{ lesson.node.title }}{% if lesson.level == 'card' %} (locked){% endif %}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<ul>
+    <li>{{ entry.node.title }}{% if entry.level == 'card' %} (locked){% endif %}</li>
+</ul>
+{% endif %}
+{% else %}
+<p>This course has no lessons yet.</p>
+{% endfor %}
