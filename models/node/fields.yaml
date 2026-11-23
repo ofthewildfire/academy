@@ -2,7 +2,96 @@
 #  Form Field Definitions
 # ===================================
 
-fields:
-    id:
-        label: ID
-        disabled: true
+columns:
+    title:
+        label: Title
+        searchable: true
+        sortable: true
+    category:
+        label: Category
+        relation: category
+        select: name
+        type: text
+        sortable: true
+    organization:
+        label: Owner
+        relation: organization
+        select: name
+        type: text
+    visibility:
+        label: Visibility
+        sortable: true
+    sort_order:
+        label: Order
+        sortable: true
+    is_active:
+        label: Active
+        type: switch
+
+
+#fields:
+#    type:
+#        label: Type
+#        type: dropdown
+#        default: lesson
+#        span: left
+#        required: true
+#    title:
+#        label: Title
+#        type: text
+#        span: right
+#        required: true
+#    course:
+#        label: Course
+#        type: relation
+#        nameFrom: title
+#        span: left
+#        comment: Leave empty to use the section's course. Cannot be changed after saving
+#    parent:
+#        label: Section
+#        type: relation
+#        nameFrom: select_label
+#        scope: sections
+#        emptyOption: None (top level of the course)
+#        span: right
+#    slug:
+#        label: Slug
+#        type: text
+#        context: update
+#        comment: The web address part. Changing it can break links
+#    brief:
+#        label: Brief
+#        type: textarea
+#        size: small
+#    content:
+#        label: Lesson content (HTML)
+#        type: textarea
+#        size: huge
+#        comment: Raw HTML. Iframes, images and code blocks are kept as typed
+#        trigger:
+#            action: show
+#            field: type
+#            condition: value[lesson]
+#    attachments:
+#        label: Attachments
+#        type: fileupload
+#        mode: file
+#        trigger:
+#            action: show
+#            field: type
+#            condition: value[lesson]
+#    visibility:
+#        label: Visibility
+#        type: dropdown
+#        emptyOption: Same as the course
+#        span: left
+#    sort_order:
+#        label: Order
+#        type: number
+#        default: 0
+#        span: right
+#    is_active:
+#        label: Active
+#        type: switch
+#        default: true
+#        comment: Switch off to archive instead of deleting
