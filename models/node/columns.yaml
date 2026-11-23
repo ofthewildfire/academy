@@ -14,11 +14,13 @@ columns:
         label: Course
         relation: course
         select: title
+        type: text
         sortable: true
     parent:
         label: Section
         relation: parent
         select: title
+        type: text
     visibility:
         label: Visibility
     sort_order:
