@@ -3,6 +3,22 @@
 # ===================================
 
 columns:
-    id:
-        label: ID
-        searchable: true
+    course:
+        label: Course
+        relation: course
+        select: title
+        type: text
+        sortable: true
+    user_label:
+        label: User
+        type: text
+        sortable: false
+    organization:
+        label: Organization
+        relation: organization
+        select: name
+        type: text
+    created_at:
+        label: Enrolled
+        type: datetime
+        sortable: true

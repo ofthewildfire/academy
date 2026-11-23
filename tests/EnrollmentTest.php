@@ -63,4 +63,44 @@ class EnrollmentTest extends AcademyTest
 
         $enrollment->save();
     }
+
+    public function testSecondIdenticalUserEnrollmentIsRefused()
+    {
+        Enrollment::create(['course_id' => $this->course->id, 'user_id' => 1]);
+
+        $this->expectException(ValidationException::class);
+
+        Enrollment::create(['course_id' => $this->course->id, 'user_id' => 1]);
+    }
+
+    public function testSecondIdenticalOrganizationEnrollmentIsRefused()
+    {
+        Enrollment::create(['course_id' => $this->course->id, 'organization_id' => $this->org->id]);
+
+        $this->expectException(ValidationException::class);
+
+        Enrollment::create(['course_id' => $this->course->id, 'organization_id' => $this->org->id]);
+    }
+
+    public function testSameUserCanBeEnrolledInTwoCourses()
+    {
+        $category = Category::create(['name' => 'Second']);
+        $other = Course::create(['category_id' => $category->id, 'title' => 'Other course']);
+
+        Enrollment::create(['course_id' => $this->course->id, 'user_id' => 1]);
+        Enrollment::create(['course_id' => $other->id, 'user_id' => 1]);
+
+        $this->assertEquals(2, Enrollment::count());
+    }
+
+    public function testBlankUserIsStoredAsNull()
+    {
+        $enrollment = Enrollment::create([
+            'course_id' => $this->course->id,
+            'user_id' => '',
+            'organization_id' => $this->org->id,
+        ]);
+
+        $this->assertNull($enrollment->fresh()->user_id);
+    }
 }

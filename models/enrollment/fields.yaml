@@ -3,6 +3,21 @@
 # ===================================
 
 fields:
-    id:
-        label: ID
-        disabled: true
+    course:
+        label: Course
+        type: relation
+        nameFrom: title
+        span: left
+        required: true
+    user_id:
+        label: User
+        type: dropdown
+        emptyOption: None (enrolling an organization instead)
+        span: right
+        comment: Choose a user or an organization, not both
+    organization:
+        label: Organization
+        type: relation
+        nameFrom: name
+        emptyOption: None (enrolling a user instead)
+        span: right
