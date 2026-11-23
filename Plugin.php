@@ -44,11 +44,15 @@ class Plugin extends PluginBase
      */
     public function registerComponents()
     {
-        return []; // Remove this line to activate
-
         return [
-            'NiaInteractive\Academy\Components\MyComponent' => 'myComponent',
-        ];
+            \NiaInteractive\Academy\Components\Catalog::class => 'catalog',
+            \NiaInteractive\Academy\Components\CourseView::class => 'courseView',
+
+        ]; // Remove this line to activate
+
+//        return [
+//            'NiaInteractive\Academy\Components\MyComponent' => 'myComponent',
+//        ];
     }
 
     /**
