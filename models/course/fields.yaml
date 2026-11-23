@@ -3,6 +3,56 @@
 # ===================================
 
 fields:
-    id:
-        label: ID
-        disabled: true
+    title:
+        label: Title
+        type: text
+        span: left
+        required: true
+    slug:
+        label: Slug
+        type: text
+        span: right
+        context: update
+        comment: The web address part. Changing it can break links
+    category:
+        label: Category
+        type: relation
+        nameFrom: name
+        span: left
+        required: true
+    organization:
+        label: Owner
+        type: relation
+        nameFrom: name
+        emptyOption: Academy-wide (no owner)
+        span: right
+    visibility:
+        label: Visibility
+        type: dropdown
+        default: private
+        span: left
+    sort_order:
+        label: Sort order
+        type: number
+        default: 0
+        span: right
+    brief:
+        label: Brief
+        type: textarea
+        size: small
+        comment: One line for the course card, 300 characters at most
+    description:
+        label: Description
+        type: richeditor
+        size: large
+    course_poster:
+        label: Poster
+        type: fileupload
+        mode: image
+        imageWidth: 200
+        imageHeight: 200
+    is_active:
+        label: Active
+        type: switch
+        default: true
+        comment: Switch off to archive the course instead of deleting it

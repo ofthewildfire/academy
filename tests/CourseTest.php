@@ -1,8 +1,11 @@
 <?php namespace NiaInteractive\Academy\Tests;
 
+use NiaInteractive\Academy\Classes\Visibility;
+use October\Rain\Exception\ValidationException;
 use NiaInteractive\Academy\Models\Category;
 use NiaInteractive\Academy\Models\Course;
 use October\Rain\Database\ModelException;
+
 
 require_once __DIR__ . '/AcademyTest.php';
 
@@ -55,5 +58,44 @@ class CourseTest extends AcademyTest
         $this->expectException(ModelException::class);
 
         $second->save();
+    }
+
+    public function testTitleIsRequired()
+    {
+        $this->expectException(ModelException::class);
+
+        Course::create(['category_id' => $this->category->id]);
+    }
+
+    public function testCategoryIsRequired()
+    {
+        $this->expectException(ModelException::class);
+
+        Course::create(['title' => 'No category']);
+    }
+
+    public function testVisibilityDefaultsToPrivate()
+    {
+        $course = $this->makeCourse('Default visibility');
+
+        $this->assertEquals(Visibility::PRIVATE, $course->fresh()->visibility);
+    }
+
+    public function testUnknownVisibilityIsRefused()
+    {
+        $this->expectException(ValidationException::class);
+
+        Course::create([
+            'category_id' => $this->category->id,
+            'title' => 'Odd visibility',
+            'visibility' => 'secret',
+        ]);
+    }
+
+    public function testOwnerIsOptional()
+    {
+        $course = Course::create(['category_id' => $this->category->id, 'title' => 'Academy-wide']);
+
+        $this->assertNull($course->fresh()->organization_id);
     }
 }
