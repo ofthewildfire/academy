@@ -3,6 +3,23 @@
 # ===================================
 
 fields:
-    id:
-        label: ID
-        disabled: true
+    name:
+        label: Name
+        type: text
+        span: left
+        required: true
+    slug:
+        label: Slug
+        type: text
+        span: right
+        context: update
+        comment: The web address part. Changing it can break links
+    contact_info:
+        label: Contact details
+        type: textarea
+        size: small
+    is_active:
+        label: Active
+        type: switch
+        default: true
+        comment: Switch off to retire the organization instead of deleting it

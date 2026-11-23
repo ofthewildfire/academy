@@ -3,6 +3,12 @@
 # ===================================
 
 columns:
-    id:
-        label: ID
+    name:
+        label: Name
         searchable: true
+        sortable: true
+    slug:
+        label: Slug
+    is_active:
+        label: Active
+        type: switch
