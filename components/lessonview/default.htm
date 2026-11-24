@@ -1,0 +1,62 @@
+<div style="display: flex; gap: 2rem;">
+    <aside style="width: 260px;">
+        <p><a href="{{ coursePage|page({ slug: course.slug }) }}">{{ course.title }}</a></p>
+
+        {% for entry in tree %}
+        {% if entry.type == 'section' %}
+        <h4>{{ entry.node.title }}</h4>
+        <ul>
+            {% for item in entry.lessons %}
+            <li>
+                {% if item.node.id == lesson.id %}
+                <strong>{{ item.node.title }}</strong>
+                {% else %}
+                <a href="{{ lessonPage|page({ slug: course.slug, lesson: item.node.slug }) }}">{{ item.node.title }}</a>
+                {% endif %}
+                {% if item.level == 'card' %}(locked){% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <ul>
+            <li>
+                {% if entry.node.id == lesson.id %}
+                <strong>{{ entry.node.title }}</strong>
+                {% else %}
+                <a href="{{ lessonPage|page({ slug: course.slug, lesson: entry.node.slug }) }}">{{ entry.node.title }}</a>
+                {% endif %}
+                {% if entry.level == 'card' %}(locked){% endif %}
+            </li>
+        </ul>
+        {% endif %}
+        {% endfor %}
+    </aside>
+
+    <article style="flex: 1;">
+        <h1>{{ lesson.title }}</h1>
+
+        {% if level == 'card' %}
+        <p>Enrollment is needed to read this lesson.</p>
+        {% else %}
+        <div>{{ lesson.content|raw }}</div>
+
+        {% if lesson.attachments.count %}
+        <h3>Attachments</h3>
+        <ul>
+            {% for file in lesson.attachments %}
+            <li><a href="{{ file.path }}">{{ file.file_name }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+
+        <p>
+            {% if previous %}
+            <a href="{{ lessonPage|page({ slug: course.slug, lesson: previous.slug }) }}">Previous: {{ previous.title }}</a>
+            {% endif %}
+            {% if next %}
+            <a href="{{ lessonPage|page({ slug: course.slug, lesson: next.slug }) }}">Next: {{ next.title }}</a>
+            {% endif %}
+        </p>
+    </article>
+</div>

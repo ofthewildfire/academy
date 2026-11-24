@@ -261,4 +261,21 @@ class AccessResolverTest extends AcademyTest
 
         $this->assertEquals(AccessLevel::READ, $level);
     }
+
+    public function testLessonInAnArchivedSectionIsHidden()
+    {
+        $course = $this->makeCourse(Visibility::PUBLIC);
+        $section = Node::create([
+            'course_id' => $course->id,
+            'type' => NodeType::SECTION,
+            'title' => 'Dead week',
+            'is_active' => false,
+        ]);
+        $lesson = Node::create(['parent_id' => $section->id, 'type' => NodeType::LESSON, 'title' => 'Inside']);
+        [$userId, $isAdmin] = $this->viewer('enrolled-directly', $course);
+
+        $level = (new AccessResolver)->lessonLevel($lesson->fresh(), $userId, $isAdmin);
+
+        $this->assertEquals(AccessLevel::HIDDEN, $level);
+    }
 }

@@ -16,8 +16,9 @@ class AccessResolver
     public function lessonLevel(Node $lesson, $userId, bool $isAdmin)
     {
         $course = $lesson->course;
+        $section = $lesson->parent;
         $visibility = $lesson->visibility ?? $course->visibility;
-        $archived = !$course->is_active || !$lesson->is_active;
+        $archived = !$course->is_active || !$lesson->is_active || ($section && !$section->is_active);
 
         return $this->levelFor($course, $visibility, $archived, $userId, $isAdmin);
     }
