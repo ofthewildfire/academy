@@ -1,6 +1,7 @@
 <?php namespace NiaInteractive\Academy\Components;
 
 use Cms\Classes\ComponentBase;
+use Cms\Classes\Page;
 use NiaInteractive\Academy\Classes\CourseViewer;
 
 class CourseView extends ComponentBase
@@ -22,7 +23,18 @@ class CourseView extends ComponentBase
                 'type' => 'string',
                 'default' => '{{ :slug }}',
             ],
+            'lessonPage' => [
+                'title' => 'Lesson page',
+                'description' => 'The page that shows one lesson.',
+                'type' => 'dropdown',
+                'default' => 'lesson',
+            ],
         ];
+    }
+
+    public function getLessonPageOptions()
+    {
+        return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
     }
 
     public function onRun()
@@ -39,5 +51,6 @@ class CourseView extends ComponentBase
         $this->page['course'] = $page['course'];
         $this->page['level'] = $page['level'];
         $this->page['tree'] = $page['tree'];
+        $this->page['lessonPage'] = $this->property('lessonPage');
     }
 }

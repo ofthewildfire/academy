@@ -2,33 +2,6 @@
 #  Form Field Definitions
 # ===================================
 
-#columns:
-#    title:
-#        label: Title
-#        searchable: true
-#        sortable: true
-#    category:
-#        label: Category
-#        relation: category
-#        select: name
-#        type: text
-#        sortable: true
-#    organization:
-#        label: Owner
-#        relation: organization
-#        select: name
-#        type: text
-#    visibility:
-#        label: Visibility
-#        sortable: true
-#    sort_order:
-#        label: Order
-#        sortable: true
-#    is_active:
-#        label: Active
-#        type: switch
-
-
 fields:
     type:
         label: Type
