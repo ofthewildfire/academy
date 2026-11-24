@@ -33,6 +33,70 @@ class CourseViewer
         ];
     }
 
+    public function lesson(string $courseSlug, string $lessonSlug, $userId, bool $isAdmin)
+    {
+        $course = Course::where('slug', $courseSlug)->first();
+
+        if (!$course) {
+            return null;
+        }
+
+        $lesson = Node::where('course_id', $course->id)
+            ->where('slug', $lessonSlug)
+            ->where('type', NodeType::LESSON)
+            ->first();
+
+        if (!$lesson) {
+            return null;
+        }
+
+        $level = $this->resolver->lessonLevel($lesson, $userId, $isAdmin);
+
+        if ($level === AccessLevel::HIDDEN) {
+            return null;
+        }
+
+        $tree = $this->tree($course, $userId, $isAdmin);
+        [$previous, $next] = $this->neighbours($tree, $lesson->id);
+
+        if ($level === AccessLevel::CARD) {
+            $lesson->content = null;
+        }
+
+        return [
+            'course' => $course,
+            'lesson' => $lesson,
+            'level' => $level,
+            'tree' => $tree,
+            'previous' => $previous,
+            'next' => $next,
+        ];
+    }
+
+    protected function neighbours(array $tree, $lessonId)
+    {
+        $nodes = [];
+
+        foreach ($tree as $entry) {
+            if ($entry['type'] === 'section') {
+                foreach ($entry['lessons'] as $lesson) {
+                    $nodes[] = $lesson['node'];
+                }
+            }
+            else {
+                $nodes[] = $entry['node'];
+            }
+        }
+
+        foreach ($nodes as $index => $node) {
+            if ((int) $node->id === (int) $lessonId) {
+                return [$nodes[$index - 1] ?? null, $nodes[$index + 1] ?? null];
+            }
+        }
+
+        return [null, null];
+    }
+
     protected function tree(Course $course, $userId, bool $isAdmin)
     {
         $nodes = Node::where('course_id', $course->id)
