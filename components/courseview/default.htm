@@ -17,12 +17,18 @@
 <h3>{{ entry.node.title }}</h3>
 <ul>
     {% for lesson in entry.lessons %}
-    <li>{{ lesson.node.title }}{% if lesson.level == 'card' %} (locked){% endif %}</li>
+    <li>
+        <a href="{{ lessonPage|page({ slug: course.slug, lesson: lesson.node.slug }) }}">{{ lesson.node.title }}</a>
+        {% if lesson.level == 'card' %}(locked){% endif %}
+    </li>
     {% endfor %}
 </ul>
 {% else %}
 <ul>
-    <li>{{ entry.node.title }}{% if entry.level == 'card' %} (locked){% endif %}</li>
+    <li>
+        <a href="{{ lessonPage|page({ slug: course.slug, lesson: entry.node.slug }) }}">{{ entry.node.title }}</a>
+        {% if entry.level == 'card' %}(locked){% endif %}
+    </li>
 </ul>
 {% endif %}
 {% else %}
