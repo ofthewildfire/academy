@@ -15,7 +15,7 @@ class LessonView extends Model
      * @var string table name
      */
     public $table = 'niainteractive_academy_lesson_views';
-
+    public $timestamps = false;
     /**
      * @var array rules for validation
      */

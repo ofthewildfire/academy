@@ -1,6 +1,7 @@
 <?php namespace NiaInteractive\Academy\Classes;
 
 use RainLab\User\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class Users
 {
@@ -25,5 +26,10 @@ class Users
     protected static function describe($user)
     {
         return trim(trim($user->first_name . ' ' . $user->last_name) . ' (' . $user->email . ')');
+    }
+
+    public static function currentId()
+    {
+        return Auth::id();
     }
 }

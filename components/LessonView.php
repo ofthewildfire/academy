@@ -3,6 +3,9 @@
 use Cms\Classes\ComponentBase;
 use Cms\Classes\Page;
 use NiaInteractive\Academy\Classes\CourseViewer;
+use NiaInteractive\Academy\Classes\AccessLevel;
+use NiaInteractive\Academy\Classes\ProgressTracker;
+use NiaInteractive\Academy\Classes\Users;
 
 class LessonView extends ComponentBase
 {
@@ -53,13 +56,14 @@ class LessonView extends ComponentBase
     {
         return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
     }
-
     public function onRun()
     {
+        $userId = Users::currentId();
+
         $page = (new CourseViewer)->lesson(
             (string) $this->property('slug'),
             (string) $this->property('lesson'),
-            null,
+            $userId,
             false
         );
 
@@ -67,6 +71,10 @@ class LessonView extends ComponentBase
             $this->setStatusCode(404);
 
             return $this->controller->run('404');
+        }
+
+        if ($page['level'] === AccessLevel::READ) {
+            (new ProgressTracker)->markViewed($userId, $page['lesson']);
         }
 
         $this->page->title = $page['lesson']->title . ' | ' . $page['course']->title;
@@ -79,4 +87,5 @@ class LessonView extends ComponentBase
         $this->page['coursePage'] = $this->property('coursePage');
         $this->page['lessonPage'] = $this->property('lessonPage');
     }
+
 }

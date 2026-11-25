@@ -2,6 +2,7 @@
 
 use Cms\Classes\ComponentBase;
 use NiaInteractive\Academy\Classes\CatalogBuilder;
+use NiaInteractive\Academy\Classes\Users;
 
 /**
  * Catalog Component
@@ -33,7 +34,7 @@ class Catalog extends ComponentBase
     public function onRun()
     {
         $slug = $this->property('categorySlug') ?: null;
-
-        $this->page['groups'] = (new CatalogBuilder)->forViewer(null, false, $slug);
+        $this->page['groups'] = (new CatalogBuilder)->forViewer(Users::currentId(), false, $slug);
+//        $this->page['groups'] = (new CatalogBuilder)->forViewer(null, false, $slug);
     }
 }
