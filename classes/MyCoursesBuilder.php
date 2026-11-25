@@ -39,31 +39,11 @@ class MyCoursesBuilder
                 continue;
             }
 
-            $lessonIds = $this->readableLessonIds($page['tree']);
-            $viewed = $lessonIds
-                ? LessonView::where('user_id', $userId)->whereIn('node_id', $lessonIds)->count()
-                : 0;
+            $summary = (new ProgressTracker)->summary($userId, $page['tree']);
 
-            $items[] = ['course' => $course, 'total' => count($lessonIds), 'viewed' => $viewed];
+            $items[] = ['course' => $course, 'total' => $summary['total'], 'viewed' => $summary['viewed']];
         }
 
         return $items;
-    }
-
-    protected function readableLessonIds(array $tree)
-    {
-        $ids = [];
-
-        foreach ($tree as $entry) {
-            $lessons = $entry['type'] === 'section' ? $entry['lessons'] : [$entry];
-
-            foreach ($lessons as $lesson) {
-                if ($lesson['level'] === AccessLevel::READ || $lesson['level'] === AccessLevel::EDIT) {
-                    $ids[] = $lesson['node']->id;
-                }
-            }
-        }
-
-        return $ids;
     }
 }

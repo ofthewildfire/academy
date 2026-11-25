@@ -32,4 +32,15 @@ class Users
     {
         return Auth::id();
     }
+
+    public static function currentName()
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return null;
+        }
+
+        return $user->first_name ?: $user->email;
+    }
 }

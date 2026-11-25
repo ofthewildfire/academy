@@ -1,6 +1,10 @@
 {% if not signedIn %}
 <p>Please <a href="{{ loginPage|page }}">sign in</a> to see your courses.</p>
 {% else %}
+<h1>Hi, {{ greetingName }}</h1>
+
+<h2>Your courses</h2>
+
 {% for item in items %}
 <div>
     <h3><a href="{{ coursePage|page({ slug: item.course.slug }) }}" target="_blank" rel="noopener">{{ item.course.title }}</a></h3>

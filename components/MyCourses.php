@@ -48,6 +48,7 @@ class MyCourses extends ComponentBase
         $userId = Users::currentId();
 
         $this->page['signedIn'] = $userId !== null;
+        $this->page['greetingName'] = Users::currentName();
         $this->page['items'] = (new MyCoursesBuilder)->forUser($userId);
         $this->page['coursePage'] = $this->property('coursePage');
         $this->page['loginPage'] = $this->property('loginPage');

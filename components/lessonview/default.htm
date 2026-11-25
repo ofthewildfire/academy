@@ -2,12 +2,20 @@
     <aside style="width: 260px;">
         <p><a href="{{ coursePage|page({ slug: course.slug }) }}">{{ course.title }}</a></p>
 
+        {% if signedIn %}
+        <p>{{ progress.viewed }} of {{ progress.total }} lessons viewed</p>
+        {% if progress.total > 0 %}
+        <progress value="{{ progress.viewed }}" max="{{ progress.total }}"></progress>
+        {% endif %}
+        {% endif %}
+
         {% for entry in tree %}
         {% if entry.type == 'section' %}
         <h4>{{ entry.node.title }}</h4>
         <ul>
             {% for item in entry.lessons %}
             <li>
+                {% if item.node.id in progress.viewedIds %}&#10003;{% endif %}
                 {% if item.node.id == lesson.id %}
                 <strong>{{ item.node.title }}</strong>
                 {% else %}
@@ -20,6 +28,7 @@
         {% else %}
         <ul>
             <li>
+                {% if entry.node.id in progress.viewedIds %}&#10003;{% endif %}
                 {% if entry.node.id == lesson.id %}
                 <strong>{{ entry.node.title }}</strong>
                 {% else %}
