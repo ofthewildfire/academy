@@ -60,6 +60,8 @@ class LessonView extends ComponentBase
     {
         $userId = Users::currentId();
 
+
+
         $page = (new CourseViewer)->lesson(
             (string) $this->property('slug'),
             (string) $this->property('lesson'),
@@ -77,6 +79,8 @@ class LessonView extends ComponentBase
             (new ProgressTracker)->markViewed($userId, $page['lesson']);
         }
 
+        $this->page['progress'] = (new ProgressTracker)->summary($userId, $page['tree']);
+        $this->page['signedIn'] = $userId !== null;
         $this->page->title = $page['lesson']->title . ' | ' . $page['course']->title;
         $this->page['course'] = $page['course'];
         $this->page['lesson'] = $page['lesson'];
