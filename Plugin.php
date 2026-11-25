@@ -48,7 +48,7 @@ class Plugin extends PluginBase
             \NiaInteractive\Academy\Components\Catalog::class => 'catalog',
             \NiaInteractive\Academy\Components\CourseView::class => 'courseView',
             \NiaInteractive\Academy\Components\LessonView::class => 'lessonView',
-
+            \NiaInteractive\Academy\Components\MyCourses::class => 'myCourses',
         ]; // Remove this line to activate
 
 //        return [
