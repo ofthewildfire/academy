@@ -17,4 +17,9 @@ class ProgressTracker
             LessonView::create(['user_id' => $userId, 'node_id' => $lesson->id]);
         }
     }
+
+    public function summary($userId, array $tree)
+    {
+        return ['total' => 0, 'viewed' => 0, 'viewedIds' => []];
+    }
 }
