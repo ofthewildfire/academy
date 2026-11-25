@@ -3,6 +3,7 @@
 use Cms\Classes\ComponentBase;
 use Cms\Classes\Page;
 use NiaInteractive\Academy\Classes\CourseViewer;
+use NiaInteractive\Academy\Classes\Users;
 
 class CourseView extends ComponentBase
 {
@@ -39,7 +40,8 @@ class CourseView extends ComponentBase
 
     public function onRun()
     {
-        $page = (new CourseViewer)->forSlug((string) $this->property('slug'), null, false);
+        $page = (new CourseViewer)->forSlug((string) $this->property('slug'), Users::currentId(), false);
+//        $page = (new CourseViewer)->forSlug((string) $this->property('slug'), null, false);
 
         if (!$page) {
             $this->setStatusCode(404);
