@@ -1,0 +1,611 @@
+.acad {
+    --acad-accent: #b02b36;
+    --acad-text: #1a202c;
+    --acad-muted: #718096;
+    --acad-border: #dde3ea;
+    --acad-soft: #d7edf5;
+    --acad-bg: #ffffff;
+    --acad-gap: 24px;
+    --acad-tag-bg: #444444;
+    --acad-tag-fold: #8a3a00;
+
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    font-family: sans-serif;
+    color: var(--acad-text);
+    box-sizing: border-box;
+}
+
+.acad *,
+.acad *::before,
+.acad *::after {
+    box-sizing: inherit;
+}
+
+.acad a {
+    color: var(--acad-accent);
+}
+
+.acad-greeting {
+    margin: 0 0 4px;
+    font-size: 1.75rem;
+}
+
+.acad-section {
+    margin-bottom: 40px;
+}
+
+.acad-section-title {
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--acad-border);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.acad-section-title a {
+    color: var(--acad-text);
+    text-decoration: none;
+}
+
+.acad-section-title a:hover {
+    color: var(--acad-accent);
+}
+
+.acad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--acad-gap);
+}
+
+@media (max-width: 1100px) {
+    .acad-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 800px) {
+    .acad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+    .acad-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.acad-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--acad-bg);
+    border: 1px solid var(--acad-border);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.acad .acad-card:hover {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+.acad-card-cover {
+    position: relative;
+}
+
+.acad-card-media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--acad-soft);
+    border-radius: 3px 3px 0 0;
+}
+
+.acad-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.acad-info {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: #ffffff;
+}
+
+.acad-info::before {
+    content: "i";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #333333;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-style: normal;
+}
+
+.acad-tag {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    max-width: 82%;
+    padding: 8px 14px;
+    background: var(--acad-tag-bg);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: visible;
+}
+
+.acad-tag::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 100%;
+    border-top: 8px solid var(--acad-tag-fold);
+    border-left: 8px solid transparent;
+}
+
+.acad-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+}
+
+.acad-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    padding: 18px 16px 16px;
+}
+
+.acad-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #555555;
+}
+
+.acad-card-brief {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--acad-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.acad-card-meta {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--acad-muted);
+}
+
+.acad-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--acad-border);
+    overflow: hidden;
+}
+
+.acad-bar span {
+    display: block;
+    height: 100%;
+    background: var(--acad-accent);
+}
+
+.acad-empty {
+    grid-column: 1 / -1;
+    color: var(--acad-muted);
+}
+
+.acad-course {
+    --acad-current: #0b84a5;
+    --acad-progress: #5cb85c;
+}
+
+.acad-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    margin-bottom: 36px;
+}
+
+.acad-hero-cover {
+    border: 1px solid var(--acad-border);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.acad-hero-title {
+    margin: 0 0 8px;
+    font-size: 1.9rem;
+    line-height: 1.2;
+}
+
+.acad-hero-brief {
+    margin: 0 0 18px;
+    font-size: 1.05rem;
+    color: var(--acad-muted);
+}
+
+.acad-hero-progress {
+    max-width: 360px;
+    margin-bottom: 18px;
+}
+
+.acad-hero-progress .acad-card-meta {
+    margin-top: 6px;
+}
+
+.acad-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.acad .acad-btn-primary {
+    padding: 10px 22px;
+    border-color: var(--acad-current);
+    background: var(--acad-current);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.acad .acad-btn-primary:hover {
+    border-color: var(--acad-current);
+    color: #ffffff;
+    filter: brightness(0.92);
+}
+
+.acad .acad-btn-disabled {
+    background: #eef1f4;
+    color: var(--acad-muted);
+    cursor: default;
+}
+
+.acad-course-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+    align-items: start;
+}
+
+.acad-description {
+    line-height: 1.7;
+}
+
+.acad-description img,
+.acad-description video,
+.acad-description iframe {
+    max-width: 100%;
+}
+
+.acad-description img {
+    height: auto;
+}
+
+.acad-box {
+    border: 1px solid var(--acad-border);
+    border-radius: 4px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.acad-box-title {
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #6b7782;
+}
+
+@media (max-width: 900px) {
+    .acad-hero,
+    .acad-course-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* Lesson player */
+.acad-lesson {
+    position: relative;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-height: 80vh;
+    border: 1px solid var(--acad-border);
+    background: #ffffff;
+}
+
+.acad-lesson.is-collapsed {
+    grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.acad-lesson.is-collapsed .acad-panel {
+    visibility: hidden;
+}
+
+.acad-toggle {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #b9d3df;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.acad-toggle span,
+.acad-toggle span::before,
+.acad-toggle span::after {
+    content: "";
+    display: block;
+    width: 14px;
+    height: 2px;
+    background: #37566b;
+}
+
+.acad-toggle span {
+    position: relative;
+}
+
+.acad-toggle span::before,
+.acad-toggle span::after {
+    position: absolute;
+    left: 0;
+}
+
+.acad-toggle span::before { top: -5px; }
+.acad-toggle span::after { top: 5px; }
+
+.acad-panel {
+    min-width: 0;
+    overflow: hidden;
+    border-right: 1px solid var(--acad-border);
+}
+
+.acad-panel-top {
+    padding: 14px 16px 16px;
+    background: var(--acad-panel-bg);
+    text-align: center;
+}
+
+.acad-avatar {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 6px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.acad-avatar img,
+.acad-avatar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.acad-progress {
+    position: relative;
+    height: 20px;
+    margin-top: 4px;
+    border-radius: 3px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.acad-progress span {
+    display: block;
+    height: 100%;
+    background: var(--acad-progress);
+}
+
+.acad-progress em {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.acad-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #cfdde5;
+}
+
+.acad .acad-actions a {
+    padding: 5px 10px;
+    border: 1px solid #cfdde5;
+    background: #ffffff;
+    color: #37566b;
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+.acad .acad-actions a:hover {
+    background: #f3f8fb;
+}
+
+.acad-panel-title {
+    margin: 0;
+    padding: 16px 12px 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #6b7782;
+}
+
+.acad-main {
+    min-width: 0;
+    padding: 28px 32px 40px;
+}
+
+.acad-lesson-title {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+}
+
+.acad-lesson.is-collapsed .acad-lesson-title {
+    padding-left: 44px;
+}
+
+.acad-content {
+    line-height: 1.6;
+}
+
+.acad-content img,
+.acad-content video,
+.acad-content iframe {
+    max-width: 100%;
+}
+
+.acad-content img {
+    height: auto;
+}
+
+.acad-content pre {
+    padding: 12px 14px;
+    border: 1px solid var(--acad-border);
+    border-radius: 4px;
+    background: #f6f8fa;
+    overflow: auto;
+}
+
+.acad-locked {
+    padding: 24px;
+    border-radius: 4px;
+    background: var(--acad-soft);
+}
+
+.acad-attachments {
+    margin-top: 28px;
+}
+
+.acad-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid var(--acad-border);
+}
+
+@media (max-width: 800px) {
+    .acad-lesson,
+    .acad-lesson.is-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .acad-lesson.is-collapsed .acad-panel {
+        display: none;
+    }
+
+    .acad-main {
+        padding: 20px 16px 32px;
+    }
+}
+
+body:has(.acad-lesson) {
+    overflow: hidden;
+}
+
+.acad-lesson {
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+.acad-lesson--container {
+    height: calc(100vh - var(--acad-lesson-offset, 0px));
+    height: calc(100dvh - var(--acad-lesson-offset, 0px));
+}
+
+.acad-lesson--fullscreen {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+.acad-panel {
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.acad-main {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+@media (max-width: 800px) {
+    .acad-lesson {
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .acad-lesson.is-collapsed {
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .acad-panel {
+        height: auto;
+        max-height: 40vh;
+    }
+}
+
+
+.acad-progress em {
+    color: var(--acad-progress-text, #000000);
+    text-shadow: none;
+}

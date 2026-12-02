@@ -1,71 +1,88 @@
-<div style="display: flex; gap: 2rem;">
-    <aside style="width: 260px;">
-        <p><a href="{{ coursePage|page({ slug: course.slug }) }}">{{ course.title }}</a></p>
+<link rel="stylesheet" href="/plugins/niainteractive/academy/assets/css/academy.css">
 
-        {% if signedIn %}
-        <p>{{ progress.viewed }} of {{ progress.total }} lessons viewed</p>
-        {% if progress.total > 0 %}
-        <progress value="{{ progress.viewed }}" max="{{ progress.total }}"></progress>
-        {% endif %}
-        {% endif %}
+{% set percent = progress.total > 0 ? (progress.viewed * 100 / progress.total)|round : 0 %}
 
-        {% for entry in tree %}
-        {% if entry.type == 'section' %}
-        <h4>{{ entry.node.title }}</h4>
-        <ul>
-            {% for item in entry.lessons %}
-            <li>
-                {% if item.node.id in progress.viewedIds %}&#10003;{% endif %}
-                {% if item.node.id == lesson.id %}
-                <strong>{{ item.node.title }}</strong>
+<div class="acad acad-lesson acad-lesson--{{ mode }}">
+    <button type="button" class="acad-toggle" aria-label="Show or hide the course outline" onclick="this.closest('.acad-lesson').classList.toggle('is-collapsed')"><span></span></button>
+
+    <aside class="acad-panel">
+        <div class="acad-panel-top">
+            <div class="acad-avatar">
+                {% if avatarPath %}
+                <img src="{{ avatarPath }}" alt="">
                 {% else %}
-                <a href="{{ lessonPage|page({ slug: course.slug, lesson: item.node.slug }) }}">{{ item.node.title }}</a>
+                <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f2f4f6"/><circle cx="32" cy="24" r="12" fill="#2f4358"/><path d="M8 64c0-14 11-22 24-22s24 8 24 22z" fill="#2f4358"/></svg>
                 {% endif %}
-                {% if item.level == 'card' %}(locked){% endif %}
+            </div>
+
+            {% if signedIn %}
+            <div class="acad-progress" title="{{ progress.viewed }} of {{ progress.total }} lessons viewed">
+                <span style="width: {{ percent }}%"></span>
+                <em>{{ percent }}%</em>
+            </div>
+            {% endif %}
+
+            <div class="acad-actions">
+                <a href="{{ coursePage|page({ slug: course.slug }) }}">Overview</a>
+                <a href="{{ myCoursesPage|page }}">My courses</a>
+            </div>
+        </div>
+
+        <h2 class="acad-panel-title">{{ course.title }}</h2>
+
+        <ul class="acad-outline">
+            {% for entry in tree %}
+            {% if entry.type == 'section' %}
+            <li class="acad-outline-section"><span class="acad-folder"></span>{{ entry.node.title }}</li>
+            {% for item in entry.lessons %}
+            <li class="acad-outline-item{% if item.node.id == lesson.id %} is-current{% endif %}">
+                <a href="{{ lessonPage|page({ slug: course.slug, lesson: item.node.slug }) }}">
+                    <span>{{ item.node.title }}{% if item.level == 'card' %} <span class="acad-lock">(locked)</span>{% endif %}</span>
+                    {% if item.node.id in progress.viewedIds %}<span class="acad-check">&#10003;</span>{% endif %}
+                </a>
             </li>
             {% endfor %}
-        </ul>
-        {% else %}
-        <ul>
-            <li>
-                {% if entry.node.id in progress.viewedIds %}&#10003;{% endif %}
-                {% if entry.node.id == lesson.id %}
-                <strong>{{ entry.node.title }}</strong>
-                {% else %}
-                <a href="{{ lessonPage|page({ slug: course.slug, lesson: entry.node.slug }) }}">{{ entry.node.title }}</a>
-                {% endif %}
-                {% if entry.level == 'card' %}(locked){% endif %}
+            {% else %}
+            <li class="acad-outline-item is-top{% if entry.node.id == lesson.id %} is-current{% endif %}">
+                <a href="{{ lessonPage|page({ slug: course.slug, lesson: entry.node.slug }) }}">
+                    <span>{{ entry.node.title }}{% if entry.level == 'card' %} <span class="acad-lock">(locked)</span>{% endif %}</span>
+                    {% if entry.node.id in progress.viewedIds %}<span class="acad-check">&#10003;</span>{% endif %}
+                </a>
             </li>
+            {% endif %}
+            {% endfor %}
         </ul>
-        {% endif %}
-        {% endfor %}
     </aside>
 
-    <article style="flex: 1;">
-        <h1>{{ lesson.title }}</h1>
+    <div class="acad-main">
+        <h1 class="acad-lesson-title">{{ lesson.title }}</h1>
 
         {% if level == 'card' %}
-        <p>Enrollment is needed to read this lesson.</p>
+        <div class="acad-locked">Enrollment is needed to read this lesson.</div>
         {% else %}
-        <div>{{ lesson.content|raw }}</div>
+        <div class="acad-content">{{ lesson.content|raw }}</div>
 
         {% if lesson.attachments.count %}
-        <h3>Attachments</h3>
-        <ul>
-            {% for file in lesson.attachments %}
-            <li><a href="{{ file.path }}">{{ file.file_name }}</a></li>
-            {% endfor %}
-        </ul>
+        <div class="acad-attachments">
+            <h3>Attachments</h3>
+            <ul>
+                {% for file in lesson.attachments %}
+                <li><a href="{{ file.path }}">{{ file.file_name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
         {% endif %}
         {% endif %}
 
-        <p>
+        <nav class="acad-pager">
             {% if previous %}
-            <a href="{{ lessonPage|page({ slug: course.slug, lesson: previous.slug }) }}">Previous: {{ previous.title }}</a>
+            <a class="acad-btn" href="{{ lessonPage|page({ slug: course.slug, lesson: previous.slug }) }}">&larr; Previous</a>
+            {% else %}
+            <span></span>
             {% endif %}
             {% if next %}
-            <a href="{{ lessonPage|page({ slug: course.slug, lesson: next.slug }) }}">Next: {{ next.title }}</a>
+            <a class="acad-btn" href="{{ lessonPage|page({ slug: course.slug, lesson: next.slug }) }}">Next &rarr;</a>
             {% endif %}
-        </p>
-    </article>
+        </nav>
+    </div>
 </div>

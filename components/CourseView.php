@@ -2,7 +2,9 @@
 
 use Cms\Classes\ComponentBase;
 use Cms\Classes\Page;
+use NiaInteractive\Academy\Classes\AccessLevel;
 use NiaInteractive\Academy\Classes\CourseViewer;
+use NiaInteractive\Academy\Classes\ProgressTracker;
 use NiaInteractive\Academy\Classes\Users;
 
 class CourseView extends ComponentBase
@@ -30,6 +32,12 @@ class CourseView extends ComponentBase
                 'type' => 'dropdown',
                 'default' => 'lesson',
             ],
+            'loginPage' => [
+                'title' => 'Login page',
+                'description' => 'The page where a visitor signs in.',
+                'type' => 'dropdown',
+                'default' => 'login',
+            ],
         ];
     }
 
@@ -38,10 +46,18 @@ class CourseView extends ComponentBase
         return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
     }
 
+    public function getLoginPageOptions()
+    {
+        return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
+    }
+
     public function onRun()
     {
-        $page = (new CourseViewer)->forSlug((string) $this->property('slug'), Users::currentId(), false);
-//        $page = (new CourseViewer)->forSlug((string) $this->property('slug'), null, false);
+        $this->addCss('/plugins/niainteractive/academy/assets/css/academy.css');
+
+        $userId = Users::currentId();
+
+        $page = (new CourseViewer)->forSlug((string) $this->property('slug'), $userId, false);
 
         if (!$page) {
             $this->setStatusCode(404);
@@ -53,6 +69,25 @@ class CourseView extends ComponentBase
         $this->page['course'] = $page['course'];
         $this->page['level'] = $page['level'];
         $this->page['tree'] = $page['tree'];
+        $this->page['progress'] = (new ProgressTracker)->summary($userId, $page['tree']);
+        $this->page['signedIn'] = $userId !== null;
+        $this->page['firstLesson'] = $this->firstLesson($page['tree']);
         $this->page['lessonPage'] = $this->property('lessonPage');
+        $this->page['loginPage'] = $this->property('loginPage');
+    }
+
+    protected function firstLesson(array $tree)
+    {
+        foreach ($tree as $entry) {
+            $lessons = $entry['type'] === 'section' ? $entry['lessons'] : [$entry];
+
+            foreach ($lessons as $lesson) {
+                if ($lesson['level'] === AccessLevel::READ || $lesson['level'] === AccessLevel::EDIT) {
+                    return $lesson['node'];
+                }
+            }
+        }
+
+        return null;
     }
 }
