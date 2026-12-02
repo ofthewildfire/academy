@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sample slides</title>
+    <style>
+        html, body { margin: 0; height: 100%; font-family: Arial, sans-serif; background: #202124; }
+        .deck { position: relative; height: 100%; }
+        .slide { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 8%; color: #ffffff; }
+        .slide.active { display: flex; }
+        .slide h1 { margin: 0 0 12px; font-size: 3.2vw; }
+        .slide p { margin: 0; font-size: 1.8vw; opacity: 0.85; }
+        .one { background: #0b84a5; }
+        .two { background: #f26b00; }
+        .three { background: #2f4358; }
+        .count { position: absolute; bottom: 18px; left: 16px; color: #ffffff; font-size: 14px; z-index: 2; }
+        .controls { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 8px; z-index: 2; }
+        .controls button { border: 0; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="deck">
+    <section class="slide one active"><h1>Sample slides</h1><p>A local stand-in for an embedded Google Slides deck</p></section>
+    <section class="slide two"><h1>It scales</h1><p>The frame keeps its 16 to 9 shape at any width</p></section>
+    <section class="slide three"><h1>Use your own</h1><p>Pass a published Google Slides link to the seeder to test the real thing</p></section>
+    <div class="count"><span id="n">1</span> / 3</div>
+    <div class="controls"><button id="prev">Previous</button><button id="next">Next</button></div>
+</div>
+<script>
+    (function () {
+        var slides = document.querySelectorAll('.slide');
+        var current = 0;
+
+        function show(i) {
+            current = (i + slides.length) % slides.length;
+
+            for (var k = 0; k < slides.length; k++) {
+                slides[k].className = slides[k].className.replace(' active', '') + (k === current ? ' active' : '');
+            }
+
+            document.getElementById('n').textContent = current + 1;
+        }
+
+        document.getElementById('prev').onclick = function () { show(current - 1); };
+        document.getElementById('next').onclick = function () { show(current + 1); };
+    })();
+</script>
+</body>
+</html>

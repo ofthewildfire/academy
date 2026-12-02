@@ -1,0 +1,31 @@
+fields:
+    catalog_page:
+        label: Catalog page
+        type: dropdown
+        emptyOption: Use the default (catalog)
+        comment: The page that lists the courses.
+    category_page:
+        label: Category page
+        type: dropdown
+        emptyOption: Use the default (category)
+        comment: The page that lists the courses of one category.
+    course_page:
+        label: Course page
+        type: dropdown
+        emptyOption: Use the default (course)
+        comment: The page that shows one course.
+    lesson_page:
+        label: Lesson page
+        type: dropdown
+        emptyOption: Use the default (lesson)
+        comment: The page that shows one lesson.
+    my_courses_page:
+        label: My courses page
+        type: dropdown
+        emptyOption: Use the default (my-courses)
+        comment: The page that lists the signed-in user's courses.
+    login_page:
+        label: Login page
+        type: dropdown
+        emptyOption: Use the default (login)
+        comment: The page where a visitor signs in.

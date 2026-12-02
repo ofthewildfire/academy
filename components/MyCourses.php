@@ -45,6 +45,8 @@ class MyCourses extends ComponentBase
 
     public function onRun()
     {
+
+        $this->addCss('/plugins/niainteractive/academy/assets/css/academy.css');
         $userId = Users::currentId();
 
         $this->page['signedIn'] = $userId !== null;

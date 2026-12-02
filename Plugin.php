@@ -129,4 +129,18 @@ class Plugin extends PluginBase
             ],
         ];
     }
+
+    public function registerSettings()
+    {
+        return [
+            'settings' => [
+                'label' => 'Academy pages',
+                'description' => 'Choose which pages the Academy links to.',
+                'category' => 'Academy',
+                'icon' => 'icon-sitemap',
+                'class' => \NiaInteractive\Academy\Models\Settings::class,
+                'order' => 500,
+            ],
+        ];
+    }
 }

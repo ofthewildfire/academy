@@ -1,9 +1,9 @@
 <?php namespace NiaInteractive\Academy\Components;
 
 use Cms\Classes\ComponentBase;
-use Cms\Classes\Page;
-use NiaInteractive\Academy\Classes\CourseViewer;
 use NiaInteractive\Academy\Classes\AccessLevel;
+use NiaInteractive\Academy\Classes\CourseViewer;
+use NiaInteractive\Academy\Classes\Pages;
 use NiaInteractive\Academy\Classes\ProgressTracker;
 use NiaInteractive\Academy\Classes\Users;
 
@@ -32,35 +32,24 @@ class LessonView extends ComponentBase
                 'type' => 'string',
                 'default' => '{{ :lesson }}',
             ],
-            'coursePage' => [
-                'title' => 'Course page',
-                'description' => 'The page that shows one course.',
+            'mode' => [
+                'title' => 'Display mode',
+                'description' => 'Fullscreen covers the whole window. Container fills the space the page gives it.',
                 'type' => 'dropdown',
-                'default' => 'course',
-            ],
-            'lessonPage' => [
-                'title' => 'Lesson page',
-                'description' => 'The page that shows one lesson.',
-                'type' => 'dropdown',
-                'default' => 'lesson',
+                'default' => 'fullscreen',
+                'options' => [
+                    'fullscreen' => 'Fullscreen',
+                    'container' => 'Fill the container',
+                ],
             ],
         ];
     }
 
-    public function getCoursePageOptions()
-    {
-        return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
-    }
-
-    public function getLessonPageOptions()
-    {
-        return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
-    }
     public function onRun()
     {
+        $this->addCss('/plugins/niainteractive/academy/assets/css/academy.css');
+
         $userId = Users::currentId();
-
-
 
         $page = (new CourseViewer)->lesson(
             (string) $this->property('slug'),
@@ -79,8 +68,6 @@ class LessonView extends ComponentBase
             (new ProgressTracker)->markViewed($userId, $page['lesson']);
         }
 
-        $this->page['progress'] = (new ProgressTracker)->summary($userId, $page['tree']);
-        $this->page['signedIn'] = $userId !== null;
         $this->page->title = $page['lesson']->title . ' | ' . $page['course']->title;
         $this->page['course'] = $page['course'];
         $this->page['lesson'] = $page['lesson'];
@@ -88,8 +75,12 @@ class LessonView extends ComponentBase
         $this->page['tree'] = $page['tree'];
         $this->page['previous'] = $page['previous'];
         $this->page['next'] = $page['next'];
-        $this->page['coursePage'] = $this->property('coursePage');
-        $this->page['lessonPage'] = $this->property('lessonPage');
+        $this->page['progress'] = (new ProgressTracker)->summary($userId, $page['tree']);
+        $this->page['signedIn'] = $userId !== null;
+        $this->page['avatarPath'] = Users::currentAvatarPath();
+        $this->page['mode'] = $this->property('mode') === 'container' ? 'container' : 'fullscreen';
+        $this->page['coursePage'] = Pages::name('course_page');
+        $this->page['lessonPage'] = Pages::name('lesson_page');
+        $this->page['myCoursesPage'] = Pages::name('my_courses_page');
     }
-
 }

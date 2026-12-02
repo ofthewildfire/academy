@@ -43,4 +43,11 @@ class Users
 
         return $user->first_name ?: $user->email;
     }
+
+    public static function currentAvatarPath()
+    {
+        $user = Auth::user();
+
+        return ($user && $user->avatar) ? $user->avatar->path : null;
+    }
 }

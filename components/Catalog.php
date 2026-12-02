@@ -33,6 +33,9 @@ class Catalog extends ComponentBase
 
     public function onRun()
     {
+
+        $this->addCss('/plugins/niainteractive/academy/assets/css/academy.css');
+
         $slug = $this->property('categorySlug') ?: null;
         $this->page['groups'] = (new CatalogBuilder)->forViewer(Users::currentId(), false, $slug);
 //        $this->page['groups'] = (new CatalogBuilder)->forViewer(null, false, $slug);

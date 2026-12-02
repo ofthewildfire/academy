@@ -1,16 +1,38 @@
-{% for group in groups %}
-<section>
-    <h2>{{ group.category.name }}</h2>
-    <ul>
-        {% for item in group.courses %}
-        <li>
-            <a href="{{ 'course'|page({ slug: item.course.slug }) }}">{{ item.course.title }}</a>
-            {% if item.level == 'card' %}(enrollment needed){% endif %}
-            {% if item.course.brief %}<p>{{ item.course.brief }}</p>{% endif %}
-        </li>
-        {% endfor %}
-    </ul>
-</section>
-{% else %}
-<p>No courses are available yet.</p>
-{% endfor %}
+<link rel="stylesheet" href="/plugins/niainteractive/academy/assets/css/academy.css">
+
+<div class="acad">
+    {% for group in groups %}
+    <section class="acad-section">
+        <h2 class="acad-section-title">
+            <a href="{{ 'category'|page({ slug: group.category.slug }) }}">{{ group.category.name }}</a>
+        </h2>
+
+        <div class="acad-grid">
+            {% for item in group.courses %}
+            <a class="acad-card" href="{{ 'course'|page({ slug: item.course.slug }) }}">
+                <div class="acad-card-cover">
+                    <div class="acad-card-media">
+                        {% if item.course.course_poster %}
+                        <img src="{{ item.course.course_poster.path }}" alt="" loading="lazy">
+                        {% else %}
+                        <img src="{{ 'plugins/niainteractive/academy/assets/images/category-fallback.png'|app }}"
+                             alt="" loading="lazy">
+<!--                        <img src="\plugins\niainteractive\academy\assets\images\category-fallback.png" alt="" loading="lazy">-->
+                        {% endif %}
+                    </div>
+                    {% if item.level == 'card' %}<span class="acad-badge">Enrollment needed</span>{% endif %}
+                    <span class="acad-info" title="{{ item.course.brief }}"></span>
+                    <span class="acad-tag">{% if group.category.code %}{{ group.category.code }}- {% endif %}{{ group.category.name }}</span>
+                </div>
+                <div class="acad-card-body">
+                    <h3 class="acad-card-title">{{ item.course.title }}</h3>
+                    {% if item.course.brief %}<p class="acad-card-brief">{{ item.course.brief }}</p>{% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <p class="acad-empty">No courses are available yet.</p>
+    {% endfor %}
+</div>

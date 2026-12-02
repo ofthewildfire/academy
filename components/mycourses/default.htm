@@ -1,19 +1,38 @@
-{% if not signedIn %}
-<p>Please <a href="{{ loginPage|page }}">sign in</a> to see your courses.</p>
-{% else %}
-<h1>Hi, {{ greetingName }}</h1>
+<div class="acad">
+    {% if not signedIn %}
+    <p class="acad-empty">Please <a href="{{ loginPage|page }}">sign in</a> to see your courses.</p>
+    {% else %}
+    <h1 class="acad-greeting">Hi, {{ greetingName }}</h1>
 
-<h2>Your courses</h2>
+    <h2 class="acad-section-title">Your courses</h2>
 
-{% for item in items %}
-<div>
-    <h3><a href="{{ coursePage|page({ slug: item.course.slug }) }}" target="_blank" rel="noopener">{{ item.course.title }}</a></h3>
-    <p>{{ item.viewed }} of {{ item.total }} lessons viewed</p>
-    {% if item.total > 0 %}
-    <progress value="{{ item.viewed }}" max="{{ item.total }}"></progress>
+    <div class="acad-grid">
+        {% for item in items %}
+        {% set percent = item.total > 0 ? (item.viewed * 100 / item.total)|round : 0 %}
+        {% set category = item.course.category %}
+        <a class="acad-card" href="{{ coursePage|page({ slug: item.course.slug }) }}" target="_blank" rel="noopener">
+            <div class="acad-card-cover">
+                <div class="acad-card-media">
+                    {% if item.course.course_poster %}
+                    <img src="{{ item.course.course_poster.path }}" alt="" loading="lazy">
+                    {% else %}
+                    <img src="{{'plugins/niainteractive/academy/assets/images/category-fallback.png'|app }}" alt="" loading="lazy">
+                    {% endif %}
+                </div>
+                <span class="acad-info" title="{{ item.course.brief }}"></span>
+                {% if category %}
+                <span class="acad-tag">{% if category.code %}{{ category.code }}- {% endif %}{{ category.name }}</span>
+                {% endif %}
+            </div>
+            <div class="acad-card-body">
+                <h3 class="acad-card-title">{{ item.course.title }}</h3>
+                <div class="acad-bar"><span style="width: {{ percent }}%"></span></div>
+                <p class="acad-card-meta">{{ item.viewed }} of {{ item.total }} lessons viewed</p>
+            </div>
+        </a>
+        {% else %}
+        <p class="acad-empty">You are not enrolled in any courses yet.</p>
+        {% endfor %}
+    </div>
     {% endif %}
 </div>
-{% else %}
-<p>You are not enrolled in any courses yet.</p>
-{% endfor %}
-{% endif %}
