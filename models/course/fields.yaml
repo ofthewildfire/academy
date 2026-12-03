@@ -56,3 +56,14 @@ fields:
         type: switch
         default: true
         comment: Switch off to archive the course instead of deleting it
+#    testing
+    nodes_notice:
+        type: section
+        label: Sections and lessons
+        comment: Save the course first, then add its sections and lessons here.
+        context: create
+    nodes:
+        label: Sections and lessons
+        type: partial
+        path: field_nodes
+        context: update
