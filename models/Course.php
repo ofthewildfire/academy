@@ -3,7 +3,7 @@
 use Model;
 use NiaInteractive\Academy\Classes\Visibility;
 use October\Rain\Exception\ValidationException;
-
+use October\Rain\Exception\ApplicationException;
 /**
  * Course Model
  *
@@ -50,6 +50,18 @@ class Course extends Model
     {
         if ($this->visibility !== null && !in_array($this->visibility, Visibility::all(), true)) {
             throw new ValidationException(['visibility' => 'Choose public, listed or private.']);
+        }
+    }
+
+    public function beforeDelete()
+    {
+        $hasEnrollment = Enrollment::where('course_id', $this->id)->exists();
+
+        $nodeIds = Node::where('course_id', $this->id)->pluck('id');
+        $hasViews = LessonView::whereIn('node_id', $nodeIds)->exists();
+
+        if ($hasEnrollment || $hasViews) {
+            throw new ApplicationException('This course has enrollments or lesson views, so it cannot be deleted. Switch Active off to archive it instead.');
         }
     }
 
