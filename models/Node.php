@@ -4,7 +4,7 @@ use Model;
 use October\Rain\Exception\ValidationException;
 use NiaInteractive\Academy\Classes\NodeType;
 use NiaInteractive\Academy\Classes\Visibility;
-
+use October\Rain\Exception\ApplicationException;
 /**
  * Node Model
  *
@@ -116,6 +116,19 @@ class Node extends Model
             Visibility::LISTED => 'Listed: in the catalog, enrollment needed to read',
             Visibility::PRIVATE => 'Private: hidden, enrolled people only',
         ];
+    }
+
+    public function beforeDelete()
+    {
+        $nodeIds = [$this->id];
+
+        if ($this->type === NodeType::SECTION) {
+            $nodeIds = static::where('parent_id', $this->id)->pluck('id')->all();
+        }
+
+        if (LessonView::whereIn('node_id', $nodeIds)->exists()) {
+            throw new ApplicationException('Learners have viewed this content, so it cannot be deleted. Switch Active off to archive it instead.');
+        }
     }
 }
 
