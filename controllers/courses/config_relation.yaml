@@ -1,0 +1,8 @@
+nodes:
+    label: Section or lesson
+    view:
+        list: $/niainteractive/academy/models/node/relation_columns.yaml
+        toolbarButtons: create|delete
+    manage:
+        form: $/niainteractive/academy/models/node/relation_fields.yaml
+        recordsPerPage: 25
