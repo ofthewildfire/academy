@@ -609,3 +609,14 @@ body:has(.acad-lesson) {
     color: var(--acad-progress-text, #000000);
     text-shadow: none;
 }
+
+
+.acad-signout {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.acad-signout:hover {
+    text-decoration: underline;
+}

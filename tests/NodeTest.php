@@ -4,6 +4,7 @@ use NiaInteractive\Academy\Models\Category;
 use NiaInteractive\Academy\Models\Course;
 use NiaInteractive\Academy\Models\Node;
 use October\Rain\Exception\ValidationException;
+use NiaInteractive\Academy\Classes\Visibility;
 
 require_once __DIR__ . '/AcademyTest.php';
 
@@ -138,5 +139,25 @@ class NodeTest extends AcademyTest
         ]);
 
         $this->assertNull($lesson->fresh()->visibility);
+    }
+
+
+//    Visibility #4
+
+    public function testLessonAcceptsTheSignedInVisibility()
+    {
+        $lesson = Node::create([
+            'parent_id' => $this->section->id,
+            'type' => 'lesson',
+            'title' => 'Signed in lesson',
+            'visibility' => Visibility::SIGNEDIN,
+        ]);
+
+        $this->assertEquals(Visibility::SIGNEDIN, $lesson->fresh()->visibility);
+    }
+
+    public function testVisibilityOptionsOfferSignedIn()
+    {
+        $this->assertArrayHasKey(Visibility::SIGNEDIN, (new Node)->getVisibilityOptions());
     }
 }

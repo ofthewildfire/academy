@@ -2,7 +2,13 @@
     {% if not signedIn %}
     <p class="acad-empty">Please <a href="{{ loginPage|page }}">sign in</a> to see your courses.</p>
     {% else %}
-    <h1 class="acad-greeting">Hi, {{ greetingName }}</h1>
+
+    <div style="display: flex; align-items:  center; gap: 2.5rem;">
+        <h1 class="acad-greeting">Hi, {{ greetingName }}</h1>
+        {% if user %}
+        <a href="#" class="acad-signout" data-request="session2::onLogout" data-request-redirect="{{ 'academy/catalog'|page }}">Sign out</a>
+        {% endif %}
+    </div>
 
     <h2 class="acad-section-title">Your courses</h2>
 
