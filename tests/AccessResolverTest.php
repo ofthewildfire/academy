@@ -107,6 +107,13 @@ class AccessResolverTest extends AcademyTest
             'platform admin, public'  => ['platform-admin', Visibility::PUBLIC, AccessLevel::EDIT],
             'platform admin, listed'  => ['platform-admin', Visibility::LISTED, AccessLevel::EDIT],
             'platform admin, private' => ['platform-admin', Visibility::PRIVATE, AccessLevel::EDIT],
+
+            'anonymous, signedin'         => ['anonymous', Visibility::SIGNEDIN, AccessLevel::HIDDEN],
+            'signed-in, signedin'         => ['signed-in', Visibility::SIGNEDIN, AccessLevel::CARD],
+            'enrolled directly, signedin' => ['enrolled-directly', Visibility::SIGNEDIN, AccessLevel::READ],
+            'enrolled via org, signedin'  => ['enrolled-via-org', Visibility::SIGNEDIN, AccessLevel::READ],
+            'org admin, signedin'         => ['org-admin', Visibility::SIGNEDIN, AccessLevel::EDIT],
+            'platform admin, signedin'    => ['platform-admin', Visibility::SIGNEDIN, AccessLevel::EDIT],
         ];
     }
 
@@ -150,6 +157,13 @@ class AccessResolverTest extends AcademyTest
             'enrolled reads a private lesson'   => ['enrolled-directly', Visibility::PUBLIC, Visibility::PRIVATE, AccessLevel::READ],
             'org admin edits any lesson'        => ['org-admin', Visibility::PRIVATE, Visibility::PRIVATE, AccessLevel::EDIT],
             'platform admin edits any lesson'   => ['platform-admin', Visibility::PRIVATE, Visibility::PRIVATE, AccessLevel::EDIT],
+
+            'signedin lesson in a public course, anonymous' => ['anonymous', Visibility::PUBLIC, Visibility::SIGNEDIN, AccessLevel::HIDDEN],
+            'signedin lesson in a public course, signed in' => ['signed-in', Visibility::PUBLIC, Visibility::SIGNEDIN, AccessLevel::CARD],
+            'no own visibility, signedin course, anonymous' => ['anonymous', Visibility::SIGNEDIN, null, AccessLevel::HIDDEN],
+            'no own visibility, signedin course, signed in' => ['signed-in', Visibility::SIGNEDIN, null, AccessLevel::CARD],
+            'public lesson in a signedin course'            => ['anonymous', Visibility::SIGNEDIN, Visibility::PUBLIC, AccessLevel::READ],
+            'enrolled reads a signedin lesson'              => ['enrolled-directly', Visibility::PUBLIC, Visibility::SIGNEDIN, AccessLevel::READ],
         ];
     }
 

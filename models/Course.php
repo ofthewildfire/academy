@@ -71,6 +71,7 @@ class Course extends Model
             Visibility::PUBLIC => 'Public: in the catalog, readable by anyone',
             Visibility::LISTED => 'Listed: in the catalog, enrollment needed to read',
             Visibility::PRIVATE => 'Private: hidden, enrolled people only',
+            Visibility::SIGNEDIN => 'Signed in: in the catalog for signed-in people only, enrollment needed to read',
         ];
     }
 

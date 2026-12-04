@@ -41,7 +41,7 @@ class AccessResolver
             return AccessLevel::READ;
         }
 
-        return $this->levelFromVisibility($visibility);
+        return $this->levelFromVisibility($visibility, $userId);
     }
 
     protected function canEdit(Course $course, $userId)
@@ -77,11 +77,21 @@ class AccessResolver
             ->exists();
     }
 
-    protected function levelFromVisibility($visibility)
+//    protected function levelFromVisibility($visibility)
+//    {
+//        return match ($visibility) {
+//            Visibility::PUBLIC => AccessLevel::READ,
+//            Visibility::LISTED => AccessLevel::CARD,
+//            default => AccessLevel::HIDDEN,
+//        };
+//    }
+
+    protected function levelFromVisibility($visibility, $userId)
     {
         return match ($visibility) {
             Visibility::PUBLIC => AccessLevel::READ,
             Visibility::LISTED => AccessLevel::CARD,
+            Visibility::SIGNEDIN => $userId !== null ? AccessLevel::CARD : AccessLevel::HIDDEN,
             default => AccessLevel::HIDDEN,
         };
     }
