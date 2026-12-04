@@ -1,8 +1,12 @@
 {
     "name": "niainteractive/academy-plugin",
     "type": "october-plugin",
-    "description": "No description provided yet...",
+    "description": "OctoberCMS LMS Plugin with Frontend Components",
+    "keywords": ["october", "cms", "plugin", "lms", "courses"],
+    "license": "MIT",
     "require": {
+        "php": ">=8.2",
+        "october/system": "^4.0",
         "composer/installers": "~1.0"
     }
 }
