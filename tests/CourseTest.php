@@ -98,4 +98,23 @@ class CourseTest extends AcademyTest
 
         $this->assertNull($course->fresh()->organization_id);
     }
+
+
+//    BBivisbily rule #4
+
+    public function testSignedInVisibilityIsAccepted()
+    {
+        $course = Course::create([
+            'category_id' => $this->category->id,
+            'title' => 'Signed in only',
+            'visibility' => Visibility::SIGNEDIN,
+        ]);
+
+        $this->assertEquals(Visibility::SIGNEDIN, $course->fresh()->visibility);
+    }
+
+    public function testVisibilityOptionsOfferSignedIn()
+    {
+        $this->assertArrayHasKey(Visibility::SIGNEDIN, (new Course)->getVisibilityOptions());
+    }
 }

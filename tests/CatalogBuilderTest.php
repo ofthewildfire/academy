@@ -140,4 +140,37 @@ class CatalogBuilderTest extends AcademyTest
 
         $this->assertEquals(['Practice course'], $this->titles($groups));
     }
+
+
+//    Visibility rule #4
+
+    public function testSignedInCourseIsNotListedForAVisitor()
+    {
+        $this->makeCourse($this->first, 'Signed in course', Visibility::SIGNEDIN);
+
+        $groups = (new CatalogBuilder)->forViewer(null, false);
+
+        $this->assertEquals([], $this->titles($groups));
+    }
+
+    public function testSignedInCourseIsAnEnrollmentNeededCardForASignedInUser()
+    {
+        $this->makeCourse($this->first, 'Signed in course', Visibility::SIGNEDIN);
+
+        $groups = (new CatalogBuilder)->forViewer(11, false);
+
+        $this->assertEquals(['Signed in course'], $this->titles($groups));
+        $this->assertEquals(AccessLevel::CARD, $groups[0]['courses'][0]['level']);
+    }
+
+    public function testSignedInCourseIsReadableForAnEnrolledUser()
+    {
+        $course = $this->makeCourse($this->first, 'Signed in course', Visibility::SIGNEDIN);
+        Enrollment::create(['course_id' => $course->id, 'user_id' => 11]);
+
+        $groups = (new CatalogBuilder)->forViewer(11, false);
+
+        $this->assertEquals(['Signed in course'], $this->titles($groups));
+        $this->assertEquals(AccessLevel::READ, $groups[0]['courses'][0]['level']);
+    }
 }
