@@ -56,7 +56,8 @@
             <ul class="acad-outline">
                 {% for entry in tree %}
                 {% if entry.type == 'section' %}
-                <li class="acad-outline-section"><span class="acad-folder"></span>{{ entry.node.title }}</li>
+                <li class="acad-outline-section"><span class="acad-folder"></span>Section: {{ entry.node.title }}</li>
+<!--                <li class="acad-outline-section"><span class="acad-folder"></span>{{ entry.node.title }}</li>-->
                 {% for item in entry.lessons %}
                 <li class="acad-outline-item">
                     <a href="{{ lessonPage|page({ slug: course.slug, lesson: item.node.slug }) }}">
