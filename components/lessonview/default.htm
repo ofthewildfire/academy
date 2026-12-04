@@ -55,7 +55,23 @@
     </aside>
 
     <div class="acad-main">
-        <h1 class="acad-lesson-title">{{ lesson.title }}</h1>
+        {% set pager %}
+        <nav class="acad-pager">
+            {% if previous %}
+            <a class="acad-btn" href="{{ lessonPage|page({ slug: course.slug, lesson: previous.slug }) }}">&larr; Previous</a>
+            {% else %}
+            <span></span>
+            {% endif %}
+            {% if next %}
+            <a class="acad-btn" href="{{ lessonPage|page({ slug: course.slug, lesson: next.slug }) }}">Next &rarr;</a>
+            {% endif %}
+        </nav>
+        {% endset %}
+
+        <div class="acad-lesson-head">
+            <h1 class="acad-lesson-title">{{ lesson.title }}</h1>
+            {{ pager|raw }}
+        </div>
 
         {% if level == 'card' %}
         <div class="acad-locked">Enrollment is needed to read this lesson.</div>
@@ -74,15 +90,6 @@
         {% endif %}
         {% endif %}
 
-        <nav class="acad-pager">
-            {% if previous %}
-            <a class="acad-btn" href="{{ lessonPage|page({ slug: course.slug, lesson: previous.slug }) }}">&larr; Previous</a>
-            {% else %}
-            <span></span>
-            {% endif %}
-            {% if next %}
-            <a class="acad-btn" href="{{ lessonPage|page({ slug: course.slug, lesson: next.slug }) }}">Next &rarr;</a>
-            {% endif %}
-        </nav>
+        {{ pager|raw }}
     </div>
 </div>

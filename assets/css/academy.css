@@ -620,3 +620,51 @@ body:has(.acad-lesson) {
 .acad-signout:hover {
     text-decoration: underline;
 }
+
+
+/*Changes to section nd lessons below*/
+
+.acad .acad-outline-section {
+    color: #000000;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.acad .acad-outline-item a {
+    padding-left: 20px;
+}
+
+
+/*Scroll fixes*/
+
+.acad-content div[style*="padding-top"] {
+    max-height: calc(100vh - 240px);
+    min-height: 280px;
+}
+
+.acad-pager {
+    position: sticky;
+    bottom: 0;
+    background: #ffffff;
+}
+
+
+
+.acad-lesson-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.acad-lesson-head .acad-lesson-title {
+    margin: 0;
+}
+
+.acad-lesson-head .acad-pager {
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
