@@ -94,6 +94,17 @@ class Node extends Model
         return $query->where('type', NodeType::SECTION);
     }
 
+    public function scopeSectionsForCourse($query, $courseId)
+    {
+        return $query->sections()
+            ->where('course_id', $courseId);
+    }
+
+    public function scopeSectionsForCurrentCourse($query, $model)
+    {
+        return $query->sectionsForCourse($model->course_id);
+    }
+
     public function getSelectLabelAttribute()
     {
         $course = $this->course ? $this->course->title : 'No course';

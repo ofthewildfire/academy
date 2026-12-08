@@ -160,4 +160,43 @@ class NodeTest extends AcademyTest
     {
         $this->assertArrayHasKey(Visibility::SIGNEDIN, (new Node)->getVisibilityOptions());
     }
+
+
+    public function testSectionsAreScopedToTheCurrentCourse()
+    {
+        Node::create([
+            'course_id' => $this->otherCourse->id,
+            'type' => 'section',
+            'title' => 'Other Course Section',
+        ]);
+
+        $sections = Node::sectionsForCourse($this->course->id)
+            ->pluck('id')
+            ->all();
+
+        $this->assertEquals([$this->section->id], $sections);
+    }
+
+    public function testSectionsForCourseExcludesLessons()
+    {
+        Node::create([
+            'course_id' => $this->course->id,
+            'type' => 'lesson',
+            'title' => 'Standalone Lesson',
+        ]);
+
+        $sections = Node::sectionsForCourse($this->course->id)
+            ->pluck('id')
+            ->all();
+
+        $this->assertEquals([$this->section->id], $sections);
+    }
+
+    public function testSectionsForCourseReturnsEmptyWhenNoSectionsExist()
+    {
+        $sections = Node::sectionsForCourse($this->otherCourse->id)
+            ->get();
+
+        $this->assertTrue($sections->isEmpty());
+    }
 }
