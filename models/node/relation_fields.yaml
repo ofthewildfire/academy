@@ -14,8 +14,7 @@ fields:
         label: Section
         type: relation
         nameFrom: select_label
-        scope: sections
-        modelScope: sections
+        modelScope: sectionsForCurrentCourse
         emptyOption: None (top level of the course)
         comment: Leave empty for a section, or for a lesson outside any section.
     slug:

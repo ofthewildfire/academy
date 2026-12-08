@@ -40,4 +40,13 @@ class Courses extends Controller
 
         BackendMenu::setContext('NiaInteractive.Academy', 'academy', 'courses');
     }
+
+    public function relationExtendManageFormWidget($widget, $field, $model)
+    {
+        if ($field !== 'nodes') {
+            return;
+        }
+
+        $widget->model->course_id = $model->id;
+    }
 }
