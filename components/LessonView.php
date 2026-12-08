@@ -82,5 +82,6 @@ class LessonView extends ComponentBase
         $this->page['coursePage'] = Pages::name('course_page');
         $this->page['lessonPage'] = Pages::name('lesson_page');
         $this->page['myCoursesPage'] = Pages::name('my_courses_page');
+        $this->page['loginPage'] = Pages::name('login_page');
     }
 }
