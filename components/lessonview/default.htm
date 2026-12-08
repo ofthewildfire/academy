@@ -74,7 +74,13 @@
         </div>
 
         {% if level == 'card' %}
-        <div class="acad-locked">Enrollment is needed to read this lesson.</div>
+        <div class="acad-locked">
+            Enrollment is needed to read this lesson.
+
+            {% if not signedIn %}
+            <a href="{{ loginPage|page }}">Sign in</a>
+            {% endif %}
+        </div>
         {% else %}
         <div class="acad-content">{{ lesson.content|raw }}</div>
 
