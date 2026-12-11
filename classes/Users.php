@@ -50,4 +50,9 @@ class Users
 
         return ($user && $user->avatar) ? $user->avatar->path : null;
     }
+
+    public static function exists($userId)
+    {
+        return User::whereKey($userId)->exists();
+    }
 }

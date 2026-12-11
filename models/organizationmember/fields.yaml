@@ -3,6 +3,18 @@
 # ===================================
 
 fields:
-    id:
-        label: ID
-        disabled: true
+    user_id:
+        label: User
+        type: dropdown
+        placeholder: Select a user
+        span: left
+        required: true
+    role:
+        label: Role
+        type: dropdown
+        span: right
+        required: true
+        default: member
+        options:
+            member: Member
+            admin: Admin

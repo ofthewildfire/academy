@@ -43,28 +43,45 @@ class AccessResolverTest extends AcademyTest
     // returns [user id, is platform admin].
     protected function viewer($name, $course)
     {
-        switch ($name) {
-            case 'anonymous':
-                return [null, false];
+        if ($name === 'anonymous') {
+            return [null, false];
+        }
 
+        $user = $this->createUser($name);
+
+        switch ($name) {
             case 'signed-in':
-                return [10, false];
+                return [$user->id, false];
 
             case 'enrolled-directly':
-                Enrollment::create(['course_id' => $course->id, 'user_id' => 11]);
-                return [11, false];
+                Enrollment::create([
+                    'course_id' => $course->id,
+                    'user_id' => $user->id,
+                ]);
+                return [$user->id, false];
 
             case 'enrolled-via-org':
-                OrganizationMember::create(['organization_id' => $this->orgB->id, 'user_id' => 12, 'role' => MemberRole::MEMBER]);
-                Enrollment::create(['course_id' => $course->id, 'organization_id' => $this->orgB->id]);
-                return [12, false];
+                OrganizationMember::create([
+                    'organization_id' => $this->orgB->id,
+                    'user_id' => $user->id,
+                    'role' => MemberRole::MEMBER,
+                ]);
+                Enrollment::create([
+                    'course_id' => $course->id,
+                    'organization_id' => $this->orgB->id,
+                ]);
+                return [$user->id, false];
 
             case 'org-admin':
-                OrganizationMember::create(['organization_id' => $this->orgA->id, 'user_id' => 13, 'role' => MemberRole::ADMIN]);
-                return [13, false];
+                OrganizationMember::create([
+                    'organization_id' => $this->orgA->id,
+                    'user_id' => $user->id,
+                    'role' => MemberRole::ADMIN,
+                ]);
+                return [$user->id, false];
 
             case 'platform-admin':
-                return [14, true];
+                return [$user->id, true];
         }
     }
 
@@ -266,12 +283,26 @@ class AccessResolverTest extends AcademyTest
 
     public function testEnrolledBothWaysStillJustReads()
     {
+        $user = $this->createUser();
         $course = $this->makeCourse(Visibility::PRIVATE);
-        OrganizationMember::create(['organization_id' => $this->orgB->id, 'user_id' => 15, 'role' => MemberRole::MEMBER]);
-        Enrollment::create(['course_id' => $course->id, 'organization_id' => $this->orgB->id]);
-        Enrollment::create(['course_id' => $course->id, 'user_id' => 15]);
 
-        $level = (new AccessResolver)->courseLevel($course, 15, false);
+        OrganizationMember::create([
+            'organization_id' => $this->orgB->id,
+            'user_id' => $user->id,
+            'role' => MemberRole::MEMBER,
+        ]);
+
+        Enrollment::create([
+            'course_id' => $course->id,
+            'organization_id' => $this->orgB->id,
+        ]);
+
+        Enrollment::create([
+            'course_id' => $course->id,
+            'user_id' => $user->id,
+        ]);
+
+        $level = (new AccessResolver)->courseLevel($course, $user->id, false);
 
         $this->assertEquals(AccessLevel::READ, $level);
     }

@@ -3,6 +3,15 @@
 # ===================================
 
 columns:
-    id:
-        label: ID
-        searchable: true
+    user_label:
+        label: User
+        type: text
+        sortable: false
+    role:
+        label: Role
+        type: text
+        sortable: true
+    created_at:
+        label: Added
+        type: datetime
+        sortable: true

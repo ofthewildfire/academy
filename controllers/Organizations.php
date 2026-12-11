@@ -10,9 +10,12 @@ use Backend\Classes\Controller;
  */
 class Organizations extends Controller
 {
+
+    public $relationConfig = 'config_relation.yaml';
     public $implement = [
         \Backend\Behaviors\FormController::class,
         \Backend\Behaviors\ListController::class,
+        \Backend\Behaviors\RelationController::class,
     ];
 
     /**
