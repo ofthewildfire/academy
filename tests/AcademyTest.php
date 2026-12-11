@@ -1,11 +1,24 @@
 <?php namespace NiaInteractive\Academy\Tests;
 
+use RainLab\User\Models\User;
 use PluginTestCase;
 use ReflectionClass;
 use Throwable;
 
 abstract class AcademyTest extends PluginTestCase
 {
+
+    protected function createUser($username = 'testmember')
+    {
+        return User::create([
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'email' => $username . '@example.com',
+            'username' => $username,
+            'password' => 'TestPassword123!',
+            'password_confirmation' => 'TestPassword123!',
+        ]);
+    }
     protected function flushModelEventListeners()
     {
         foreach (get_declared_classes() as $class) {

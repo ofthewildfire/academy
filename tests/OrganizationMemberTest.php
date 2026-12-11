@@ -10,21 +10,23 @@ require_once __DIR__ . '/AcademyTest.php';
 class OrganizationMemberTest extends AcademyTest
 {
     protected $org;
-
+    protected $user;
     public function setUp(): void
     {
         parent::setUp();
 
         $this->org = Organization::create([
-            'name' => 'Test Organization'
+            'name' => 'Test Organization',
         ]);
+
+        $this->user = $this->createUser();
     }
 
     public function testValidMembershipSaves()
     {
         $membership = OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => MemberRole::MEMBER,
         ]);
 
@@ -35,7 +37,7 @@ class OrganizationMemberTest extends AcademyTest
     {
         $membership = OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => MemberRole::ADMIN,
         ]);
 
@@ -48,7 +50,7 @@ class OrganizationMemberTest extends AcademyTest
 
         OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => 'owner',
         ]);
     }
@@ -57,7 +59,7 @@ class OrganizationMemberTest extends AcademyTest
     {
         OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => MemberRole::MEMBER,
         ]);
 
@@ -65,7 +67,7 @@ class OrganizationMemberTest extends AcademyTest
 
         OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => MemberRole::ADMIN,
         ]);
     }
@@ -78,13 +80,13 @@ class OrganizationMemberTest extends AcademyTest
 
         OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => MemberRole::MEMBER,
         ]);
 
         OrganizationMember::create([
             'organization_id' => $other->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => MemberRole::MEMBER,
         ]);
 
@@ -95,7 +97,7 @@ class OrganizationMemberTest extends AcademyTest
     {
         $membership = OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
             'role' => MemberRole::MEMBER,
         ]);
 
@@ -109,9 +111,20 @@ class OrganizationMemberTest extends AcademyTest
     {
         $membership = OrganizationMember::create([
             'organization_id' => $this->org->id,
-            'user_id' => 1,
+            'user_id' => $this->user->id,
         ]);
 
         $this->assertEquals(MemberRole::MEMBER, $membership->fresh()->role);
+    }
+
+    public function testNonexistentUserIsRefused()
+    {
+        $this->expectException(ValidationException::class);
+
+        OrganizationMember::create([
+            'organization_id' => $this->org->id,
+            'user_id' => 999999,
+            'role' => MemberRole::MEMBER,
+        ]);
     }
 }

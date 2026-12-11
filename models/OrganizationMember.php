@@ -38,6 +38,13 @@ class OrganizationMember extends Model
 
     public function beforeSave()
     {
+
+        if (!Users::exists($this->user_id)) {
+            throw new ValidationException([
+                'user_id' => 'The selected user does not exist.',
+            ]);
+        }
+
         $query = self::where('organization_id', $this->organization_id)
             ->where('user_id', $this->user_id);
 

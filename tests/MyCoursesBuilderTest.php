@@ -17,12 +17,13 @@ require_once __DIR__ . '/AcademyTest.php';
 class MyCoursesBuilderTest extends AcademyTest
 {
     protected $category;
-
+    protected $user;
     public function setUp(): void
     {
         parent::setUp();
 
         $this->category = Category::create(['name' => 'Mine']);
+        $this->user = $this->createUser();
     }
 
     protected function makeCourse($title, $visibility = Visibility::PRIVATE, $active = true)
@@ -60,9 +61,9 @@ class MyCoursesBuilderTest extends AcademyTest
     public function testListsACourseEnrolledDirectlyEvenWhenPrivate()
     {
         $course = $this->makeCourse('Private course', Visibility::PRIVATE);
-        Enrollment::create(['course_id' => $course->id, 'user_id' => 11]);
+        Enrollment::create(['course_id' => $course->id, 'user_id' => $this->user->id]);
 
-        $items = (new MyCoursesBuilder)->forUser(11);
+        $items = (new MyCoursesBuilder)->forUser($this->user->id);
 
         $this->assertEquals(['Private course'], $this->titles($items));
     }
@@ -70,11 +71,11 @@ class MyCoursesBuilderTest extends AcademyTest
     public function testListsACourseEnrolledThroughAnOrganization()
     {
         $org = Organization::create(['name' => 'Org']);
-        OrganizationMember::create(['organization_id' => $org->id, 'user_id' => 12, 'role' => MemberRole::MEMBER]);
+        OrganizationMember::create(['organization_id' => $org->id, 'user_id' => $this->user->id, 'role' => MemberRole::MEMBER]);
         $course = $this->makeCourse('Org course');
         Enrollment::create(['course_id' => $course->id, 'organization_id' => $org->id]);
 
-        $items = (new MyCoursesBuilder)->forUser(12);
+        $items = (new MyCoursesBuilder)->forUser($this->user->id);
 
         $this->assertEquals(['Org course'], $this->titles($items));
     }
@@ -82,51 +83,51 @@ class MyCoursesBuilderTest extends AcademyTest
     public function testRetiredOrganizationGivesNothing()
     {
         $org = Organization::create(['name' => 'Org', 'is_active' => false]);
-        OrganizationMember::create(['organization_id' => $org->id, 'user_id' => 12, 'role' => MemberRole::MEMBER]);
+        OrganizationMember::create(['organization_id' => $org->id, 'user_id' => $this->user->id, 'role' => MemberRole::MEMBER]);
         $course = $this->makeCourse('Org course');
         Enrollment::create(['course_id' => $course->id, 'organization_id' => $org->id]);
 
-        $this->assertEquals([], (new MyCoursesBuilder)->forUser(12));
+        $this->assertEquals([], (new MyCoursesBuilder)->forUser($this->user->id));
     }
 
     public function testACourseYouAreNotEnrolledInIsNotListed()
     {
         $this->makeCourse('Public course', Visibility::PUBLIC);
 
-        $this->assertEquals([], (new MyCoursesBuilder)->forUser(11));
+        $this->assertEquals([], (new MyCoursesBuilder)->forUser($this->user->id));
     }
 
     public function testArchivedCourseIsNotListed()
     {
         $course = $this->makeCourse('Old course', Visibility::PRIVATE, false);
-        Enrollment::create(['course_id' => $course->id, 'user_id' => 11]);
+        Enrollment::create(['course_id' => $course->id, 'user_id' => $this->user->id]);
 
-        $this->assertEquals([], (new MyCoursesBuilder)->forUser(11));
+        $this->assertEquals([], (new MyCoursesBuilder)->forUser($this->user->id));
     }
 
     public function testACourseEnrolledBothWaysIsListedOnce()
     {
         $org = Organization::create(['name' => 'Org']);
-        OrganizationMember::create(['organization_id' => $org->id, 'user_id' => 11, 'role' => MemberRole::MEMBER]);
+        OrganizationMember::create(['organization_id' => $org->id, 'user_id' => $this->user->id, 'role' => MemberRole::MEMBER]);
         $course = $this->makeCourse('Both ways');
         Enrollment::create(['course_id' => $course->id, 'organization_id' => $org->id]);
-        Enrollment::create(['course_id' => $course->id, 'user_id' => 11]);
+        Enrollment::create(['course_id' => $course->id, 'user_id' => $this->user->id]);
 
-        $this->assertCount(1, (new MyCoursesBuilder)->forUser(11));
+        $this->assertCount(1, (new MyCoursesBuilder)->forUser($this->user->id));
     }
 
     public function testProgressCountsReadableLessonsAndViewedOnes()
     {
         $course = $this->makeCourse('Progress course');
-        Enrollment::create(['course_id' => $course->id, 'user_id' => 11]);
+        Enrollment::create(['course_id' => $course->id, 'user_id' => $this->user->id]);
         $a = $this->makeLesson($course, 'Lesson A');
         $b = $this->makeLesson($course, 'Lesson B');
         $this->makeLesson($course, 'Lesson C');
         $this->makeLesson($course, 'Archived lesson', false);
-        LessonView::create(['user_id' => 11, 'node_id' => $a->id]);
-        LessonView::create(['user_id' => 11, 'node_id' => $b->id]);
+        LessonView::create(['user_id' => $this->user->id, 'node_id' => $a->id]);
+        LessonView::create(['user_id' => $this->user->id, 'node_id' => $b->id]);
 
-        $items = (new MyCoursesBuilder)->forUser(11);
+        $items = (new MyCoursesBuilder)->forUser($this->user->id);
 
         $this->assertEquals(3, $items[0]['total']);
         $this->assertEquals(2, $items[0]['viewed']);
@@ -134,12 +135,22 @@ class MyCoursesBuilderTest extends AcademyTest
 
     public function testOtherUsersViewsAreNotCounted()
     {
+        $otherUser = $this->createUser('otheruser');
         $course = $this->makeCourse('Shared course');
-        Enrollment::create(['course_id' => $course->id, 'user_id' => 11]);
-        $lesson = $this->makeLesson($course, 'Lesson A');
-        LessonView::create(['user_id' => 99, 'node_id' => $lesson->id]);
 
-        $items = (new MyCoursesBuilder)->forUser(11);
+        Enrollment::create([
+            'course_id' => $course->id,
+            'user_id' => $this->user->id,
+        ]);
+
+        $lesson = $this->makeLesson($course, 'Lesson A');
+
+        LessonView::create([
+            'user_id' => $otherUser->id,
+            'node_id' => $lesson->id,
+        ]);
+
+        $items = (new MyCoursesBuilder)->forUser($this->user->id);
 
         $this->assertEquals(0, $items[0]['viewed']);
     }
