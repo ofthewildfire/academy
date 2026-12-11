@@ -1,0 +1,8 @@
+members:
+    label: Member
+    view:
+        list: $/niainteractive/academy/models/organizationmember/columns.yaml
+        toolbarButtons: create|delete
+    manage:
+        form: $/niainteractive/academy/models/organizationmember/fields.yaml
+        recordsPerPage: 25

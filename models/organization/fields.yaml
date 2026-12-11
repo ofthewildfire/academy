@@ -23,3 +23,13 @@ fields:
         type: switch
         default: true
         comment: Switch off to retire the organization instead of deleting it
+    members_notice:
+        type: section
+        label: Members
+        comment: Save the organization first, then add its members here.
+        context: create
+    members:
+        label: Members
+        type: partial
+        path: field_members
+        context: update
