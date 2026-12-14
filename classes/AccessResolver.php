@@ -44,23 +44,22 @@ class AccessResolver
         return $this->levelFromVisibility($visibility, $userId);
     }
 
+    public function managedOrganizations($userId)
+    {
+        return Organization::where('is_active', true)
+            ->whereIn('id', OrganizationMember::where('user_id', $userId)
+                ->where('role', MemberRole::ADMIN)
+                ->select('organization_id'));
+    }
+
     protected function canEdit(Course $course, $userId)
     {
         if (!$course->organization_id) {
             return false;
         }
 
-        $ownerIsActive = Organization::where('id', $course->organization_id)
-            ->where('is_active', true)
-            ->exists();
-
-        if (!$ownerIsActive) {
-            return false;
-        }
-
-        return OrganizationMember::where('organization_id', $course->organization_id)
-            ->where('user_id', $userId)
-            ->where('role', MemberRole::ADMIN)
+        return $this->managedOrganizations($userId)
+            ->where('id', $course->organization_id)
             ->exists();
     }
 
