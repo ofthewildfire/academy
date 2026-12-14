@@ -323,4 +323,62 @@ class AccessResolverTest extends AcademyTest
 
         $this->assertEquals(AccessLevel::HIDDEN, $level);
     }
+
+    public function testOnlyAdministeredOrganizationsAreManageable()
+    {
+        $user = $this->createUser('facilitator');
+
+        $managed = Organization::create(['name' => 'Managed']);
+        $unmanaged = Organization::create(['name' => 'Unmanaged']);
+
+        OrganizationMember::create([
+            'organization_id' => $managed->id,
+            'user_id' => $user->id,
+            'role' => MemberRole::ADMIN,
+        ]);
+
+        OrganizationMember::create([
+            'organization_id' => $unmanaged->id,
+            'user_id' => $user->id,
+            'role' => MemberRole::MEMBER,
+        ]);
+
+        $ids = (new AccessResolver)
+            ->managedOrganizations($user->id)
+            ->pluck('id')
+            ->all();
+
+        $this->assertEquals([$managed->id], $ids);
+    }
+
+    public function testRetiredOrganizationsAreNotManageable()
+    {
+        $user = $this->createUser('facilitator');
+
+        $org = Organization::create([
+            'name' => 'Retired',
+            'is_active' => false,
+        ]);
+
+        OrganizationMember::create([
+            'organization_id' => $org->id,
+            'user_id' => $user->id,
+            'role' => MemberRole::ADMIN,
+        ]);
+
+        $this->assertFalse(
+            (new AccessResolver)
+                ->managedOrganizations($user->id)
+                ->exists()
+        );
+    }
+    public function testAnonymousVisitorCannotManageOrganizations()
+    {
+        $this->assertFalse(
+            (new AccessResolver)
+                ->managedOrganizations(null)
+                ->exists()
+        );
+    }
+
 }

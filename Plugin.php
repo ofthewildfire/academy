@@ -51,6 +51,8 @@ class Plugin extends PluginBase
             \NiaInteractive\Academy\Components\CourseView::class => 'courseView',
             \NiaInteractive\Academy\Components\LessonView::class => 'lessonView',
             \NiaInteractive\Academy\Components\MyCourses::class => 'myCourses',
+            \NiaInteractive\Academy\Components\FacilitatorDashboard::class => 'facilitatorDashboard',
+
         ]; // Remove this line to activate
 
 //        return [

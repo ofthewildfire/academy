@@ -668,3 +668,7 @@ body:has(.acad-lesson) {
     padding: 0;
     border: 0;
 }
+
+.acad-badge-active {
+    background: var(--acad-accent);
+}

@@ -1,0 +1,73 @@
+<div class="acad">
+    {% if not signedIn %}
+    <p class="acad-empty">
+        Please <a href="{{ loginPage|page }}">sign in</a>
+        to access the facilitator dashboard.
+    </p>
+    {% elseif not canManage %}
+    <p class="acad-empty">
+        You do not have permission to manage any organizations.
+    </p>
+    {% else %}
+    <h1 class="acad-greeting">Facilitator dashboard</h1>
+    <p>Welcome, {{ greetingName }}</p>
+
+    {% for item in items %}
+    <section class="acad-section">
+        <h2 class="acad-section-title">
+            {{ item.organization.name }}
+        </h2>
+
+        <div class="acad-grid">
+            {% for course in item.courses %}
+            <div class="acad-card">
+                <div class="acad-card-cover">
+                    <div class="acad-card-media">
+                        {% if course.course_poster %}
+                        <img src="{{ course.course_poster.path }}" alt="" loading="lazy">
+                        {% else %}
+                        <img src="{{ 'plugins/niainteractive/academy/assets/images/category-fallback.png'|app }}" alt="" loading="lazy">
+                        {% endif %}
+                    </div>
+
+                    <span class="acad-badge {{ course.is_active ? 'acad-badge-active' : '' }}">
+                        {{ course.is_active ? 'Active' : 'Archived' }}
+                    </span>
+
+                    <span class="acad-tag">
+                        {{ course.category.name }}
+                    </span>
+                </div>
+
+                <div class="acad-card-body">
+                    <h3 class="acad-card-title">
+                        {{ course.title }}
+                    </h3>
+
+                    {% if course.brief %}
+                    <p class="acad-card-brief">
+                        {{ course.brief }}
+                    </p>
+                    {% endif %}
+
+                    <p class="acad-card-meta">
+                        Visibility: {{ course.visibility|capitalize }}
+                    </p>
+
+                    <div class="acad-actions">
+                        <a href="{{ coursePage|page({ slug: course.slug }) }}">
+                            View course
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="acad-empty">
+                This organization has no courses yet.
+            </p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+    {% endif %}
+</div>
