@@ -27,5 +27,6 @@ class FacilitatorDashboard extends ComponentBase
         $this->page['greetingName'] = Users::currentName();
         $this->page['items'] = $items;
         $this->page['loginPage'] = Pages::name('login_page');
+        $this->page['coursePage'] = Pages::name('course_page');
     }
 }

@@ -18,22 +18,55 @@
             {{ item.organization.name }}
         </h2>
 
-        {% for course in item.courses %}
-        <div class="acad-box">
-            <h3 class="acad-box-title">
-                {{ course.title }}
-            </h3>
-            <div class="acad-card-body">
-                <p>Category: {{ course.category.name }}</p>
-                <p>Visibility: {{ course.visibility|capitalize }}</p>
-                <p>Status: {{ course.is_active ? 'Active' : 'Archived' }}</p>
+        <div class="acad-grid">
+            {% for course in item.courses %}
+            <div class="acad-card">
+                <div class="acad-card-cover">
+                    <div class="acad-card-media">
+                        {% if course.course_poster %}
+                        <img src="{{ course.course_poster.path }}" alt="" loading="lazy">
+                        {% else %}
+                        <img src="{{ 'plugins/niainteractive/academy/assets/images/category-fallback.png'|app }}" alt="" loading="lazy">
+                        {% endif %}
+                    </div>
+
+                    <span class="acad-badge {{ course.is_active ? 'acad-badge-active' : '' }}">
+                        {{ course.is_active ? 'Active' : 'Archived' }}
+                    </span>
+
+                    <span class="acad-tag">
+                        {{ course.category.name }}
+                    </span>
+                </div>
+
+                <div class="acad-card-body">
+                    <h3 class="acad-card-title">
+                        {{ course.title }}
+                    </h3>
+
+                    {% if course.brief %}
+                    <p class="acad-card-brief">
+                        {{ course.brief }}
+                    </p>
+                    {% endif %}
+
+                    <p class="acad-card-meta">
+                        Visibility: {{ course.visibility|capitalize }}
+                    </p>
+
+                    <div class="acad-actions">
+                        <a href="{{ coursePage|page({ slug: course.slug }) }}">
+                            View course
+                        </a>
+                    </div>
+                </div>
             </div>
+            {% else %}
+            <p class="acad-empty">
+                This organization has no courses yet.
+            </p>
+            {% endfor %}
         </div>
-        {% else %}
-        <p class="acad-empty">
-            This organization has no courses yet.
-        </p>
-        {% endfor %}
     </section>
     {% endfor %}
     {% endif %}
