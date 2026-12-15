@@ -415,4 +415,26 @@ class FacilitatorCourseManagerTest extends AcademyTest
         );
     }
 
+    public function testOrganizationAdminCanPublishCourse()
+    {
+        $manager = new FacilitatorCourseManager;
+
+        $course = $manager->create(
+            $this->user->id,
+            $this->org->id,
+            [
+                'title' => 'Introduction to Mathematics',
+                'category_id' => $this->category->id,
+            ]
+        );
+
+        $published = $manager->changeVisibility(
+            $this->user->id,
+            $course->id,
+            Visibility::PUBLIC
+        )->fresh();
+
+        $this->assertEquals(Visibility::PUBLIC, $published->visibility);
+    }
+
 }

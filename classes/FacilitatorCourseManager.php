@@ -88,4 +88,14 @@ class FacilitatorCourseManager
         return $course;
     }
 
+    public function changeVisibility($userId, $courseId, string $visibility): Course
+    {
+        $course = $this->resolveEditableCourse($userId, $courseId);
+
+        $course->visibility = $visibility;
+        $course->save();
+
+        return $course;
+    }
+
 }
