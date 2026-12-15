@@ -1,5 +1,7 @@
 <?php namespace NiaInteractive\Academy\Tests;
 
+use October\Rain\Exception\ValidationException;
+use NiaInteractive\Academy\Classes\Visibility;
 use October\Rain\Exception\ApplicationException;
 use NiaInteractive\Academy\Classes\FacilitatorCourseManager;
 use NiaInteractive\Academy\Classes\MemberRole;
@@ -435,6 +437,98 @@ class FacilitatorCourseManagerTest extends AcademyTest
         )->fresh();
 
         $this->assertEquals(Visibility::PUBLIC, $published->visibility);
+    }
+
+
+    public function testOrganizationAdminCanChangeCourseVisibility()
+    {
+        $manager = new FacilitatorCourseManager;
+
+        $course = $manager->create(
+            $this->user->id,
+            $this->org->id,
+            [
+                'title' => 'Introduction to Mathematics',
+                'category_id' => $this->category->id,
+            ]
+        );
+
+        foreach (Visibility::all() as $visibility) {
+            $updated = $manager->changeVisibility(
+                $this->user->id,
+                $course->id,
+                $visibility
+            )->fresh();
+
+            $this->assertEquals($visibility, $updated->visibility);
+        }
+    }
+
+    public function testInvalidVisibilityIsRejected()
+    {
+        $manager = new FacilitatorCourseManager;
+
+        $course = $manager->create(
+            $this->user->id,
+            $this->org->id,
+            [
+                'title' => 'Introduction to Mathematics',
+                'category_id' => $this->category->id,
+            ]
+        );
+
+        $this->expectException(ValidationException::class);
+
+        $manager->changeVisibility(
+            $this->user->id,
+            $course->id,
+            'invalid'
+        );
+    }
+
+    public function testAdminCannotChangeAnotherOrganizationsCourseVisibility()
+    {
+        $otherOrg = Organization::create([
+            'name' => 'Other Organization',
+        ]);
+
+        $course = Course::create([
+            'title' => 'Other Course',
+            'category_id' => $this->category->id,
+            'organization_id' => $otherOrg->id,
+        ]);
+
+        $this->expectException(ApplicationException::class);
+
+        (new FacilitatorCourseManager)->changeVisibility(
+            $this->user->id,
+            $course->id,
+            Visibility::PUBLIC
+        );
+    }
+    public function testChangingVisibilityDoesNotRestoreArchivedCourse()
+    {
+        $manager = new FacilitatorCourseManager;
+
+        $course = $manager->create(
+            $this->user->id,
+            $this->org->id,
+            [
+                'title' => 'Introduction to Mathematics',
+                'category_id' => $this->category->id,
+            ]
+        );
+
+        $manager->archive($this->user->id, $course->id);
+
+        $updated = $manager->changeVisibility(
+            $this->user->id,
+            $course->id,
+            Visibility::PUBLIC
+        )->fresh();
+
+        $this->assertEquals(Visibility::PUBLIC, $updated->visibility);
+        $this->assertFalse((bool) $updated->is_active);
     }
 
 }
