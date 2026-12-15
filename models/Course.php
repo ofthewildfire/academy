@@ -27,8 +27,11 @@ class Course extends Model
      */
     public $rules = [
         'slug' => ['unique'],
-        'title' => ['required'],
-        'category_id' => ['required'],
+        'title' => ['required', 'string', 'max:255'],
+        'category_id' => ['required', 'integer', 'exists:niainteractive_academy_categories,id'],
+        'brief' => ['nullable', 'string', 'max:300'],
+        'description' => ['nullable', 'string'],
+        'sort_order' => ['sometimes', 'required', 'integer'],
     ];
 
 
