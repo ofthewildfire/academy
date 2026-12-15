@@ -117,4 +117,69 @@ class CourseTest extends AcademyTest
     {
         $this->assertArrayHasKey(Visibility::SIGNEDIN, (new Course)->getVisibilityOptions());
     }
+
+    public function testTitleCannotExceed255Characters()
+    {
+        $this->expectException(ModelException::class);
+
+        $this->makeCourse(str_repeat('a', 256));
+    }
+
+    public function testBriefCannotExceed300Characters()
+    {
+        $this->expectException(ModelException::class);
+
+        Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'brief' => str_repeat('a', 301),
+        ]);
+    }
+
+    public function testCategoryMustExist()
+    {
+        $this->expectException(ModelException::class);
+
+        Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id + 10000,
+        ]);
+    }
+
+    public function testSortOrderMustBeAnInteger()
+    {
+        $this->expectException(ModelException::class);
+
+        Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'sort_order' => 'invalid',
+        ]);
+    }
+
+    public function testMaximumFieldLengthsAreAccepted()
+    {
+        $course = Course::create([
+            'title' => str_repeat('a', 255),
+            'category_id' => $this->category->id,
+            'brief' => str_repeat('b', 300),
+        ]);
+
+        $this->assertEquals(255, strlen($course->fresh()->title));
+        $this->assertEquals(300, strlen($course->fresh()->brief));
+    }
+
+    public function testSortOrderCannotBeNull()
+    {
+        $this->expectException(ModelException::class);
+
+        Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'sort_order' => null,
+        ]);
+    }
+
+
+
 }
