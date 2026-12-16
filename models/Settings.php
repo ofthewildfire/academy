@@ -45,4 +45,14 @@ class Settings extends Model
     {
         return Page::sortBy('baseFileName')->lists('baseFileName', 'baseFileName');
     }
+
+    public function getFacilitatorDashboardPageOptions()
+    {
+        return $this->pageOptions();
+    }
+
+    public function getCourseManagementPageOptions()
+    {
+        return $this->pageOptions();
+    }
 }

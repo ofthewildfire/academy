@@ -11,10 +11,14 @@ class Pages
         'lesson_page' => 'lesson',
         'my_courses_page' => 'my-courses',
         'login_page' => 'login',
+        'facilitator_dashboard_page' => 'manage',
+        'course_management_page' => 'manage-course',
     ];
 
     public static function name($key)
     {
         return Settings::get($key) ?: (static::$defaults[$key] ?? $key);
     }
+
+
 }

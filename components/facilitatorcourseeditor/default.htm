@@ -1,0 +1,125 @@
+<div class="acad">
+    {% if not signedIn %}
+    <p>Please <a href="{{ loginPage|page }}">sign in</a> to manage courses.</p>
+
+    {% elseif not canManage %}
+    <p>You do not have permission to manage this course.</p>
+
+    {% else %}
+    <div class="acad-actions">
+        <a href="{{ dashboardPage|page }}">← Back to dashboard</a>
+        <a href="{{ coursePage|page({ slug: course.slug }) }}">View course</a>
+    </div>
+
+    <h1>{{ course.title }}</h1>
+
+    <p class="acad-card-meta">
+        {{ course.is_active ? 'Active' : 'Archived' }}
+        |
+        {{ course.visibility|capitalize }}
+    </p>
+
+    <div class="acad-management-grid">
+        <a class="acad-management-block" href="#course-details">
+            <h3>Course details</h3>
+            <p>Manage course information and descriptions.</p>
+        </a>
+
+        <div class="acad-management-block">
+            <h3>Sections and lessons</h3>
+            <p>Manage course structure and learning materials.</p>
+        </div>
+
+        <div class="acad-management-block">
+            <h3>Enrollments</h3>
+            <p>Manage organization enrollment.</p>
+        </div>
+
+        <a class="acad-management-block" href="#course-settings">
+            <h3>Course settings</h3>
+            <p>Manage visibility and course status.</p>
+        </a>
+    </div>
+
+    <section id="course-details" class="acad-management-panel">
+        <h2>Course details</h2>
+
+        <form class="acad-form" data-request="onUpdateCourse">
+            <div class="acad-field">
+                <label for="course-title">Course title</label>
+                <input id="course-title" type="text" name="title"
+                       value="{{ course.title|e('html_attr') }}"
+                       maxlength="255" required>
+            </div>
+
+            <div class="acad-field">
+                <label for="course-category">Category</label>
+                <select id="course-category" name="category_id" required>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}"
+                            {{ category.id == course.category_id ? 'selected' : '' }}>
+                    {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="acad-field">
+                <label for="course-brief">Brief description</label>
+                <textarea id="course-brief" name="brief"
+                          maxlength="300" rows="3">{{ course.brief|e }}</textarea>
+            </div>
+
+            <div class="acad-field">
+                <label for="course-description">Course description</label>
+                <textarea id="course-description" name="description"
+                          rows="10">{{ course.description|e }}</textarea>
+            </div>
+
+            <button type="submit">Save changes</button>
+        </form>
+    </section>
+
+    <section id="course-settings" class="acad-management-panel">
+        <h2>Course settings</h2>
+
+        <form class="acad-form" data-request="onChangeVisibility">
+            <div class="acad-field">
+                <label for="course-visibility">Course visibility</label>
+
+                <select id="course-visibility" name="visibility" required>
+                    {% for visibility in visibilityOptions %}
+                    <option value="{{ visibility }}"
+                            {{ course.visibility == visibility ? 'selected' : '' }}>
+                    {{ visibility|capitalize }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Save visibility</button>
+        </form>
+        <div class="acad-status-settings">
+            <h3>Course status</h3>
+
+            {% if course.is_active %}
+            <p>This course is currently active. Archiving it will prevent learners from accessing it without deleting its content.</p>
+
+            <form class="acad-form"
+                  data-request="onArchiveCourse"
+                  data-request-confirm="Are you sure you want to archive this course?">
+                <button type="submit">Archive course</button>
+            </form>
+            {% else %}
+            <p>This course is archived. Restoring it will make it active again with its existing visibility settings.</p>
+
+            <form class="acad-form"
+                  data-request="onRestoreCourse"
+                  data-request-confirm="Are you sure you want to restore this course?">
+                <button type="submit">Restore course</button>
+            </form>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
