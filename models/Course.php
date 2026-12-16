@@ -1,5 +1,6 @@
 <?php namespace NiaInteractive\Academy\Models;
 
+use Html;
 use Model;
 use NiaInteractive\Academy\Classes\Visibility;
 use October\Rain\Exception\ValidationException;
@@ -51,6 +52,10 @@ class Course extends Model
 
     public function beforeSave()
     {
+        if ($this->isDirty('description') && $this->description !== null) {
+            $this->description = Html::clean($this->description);
+        }
+
         if ($this->visibility !== null && !in_array($this->visibility, Visibility::all(), true)) {
             throw new ValidationException(['visibility' => 'Choose public, listed or private.']);
         }

@@ -18,6 +18,51 @@
             {{ item.organization.name }}
         </h2>
 
+        <details class="acad-create-course">
+            <summary>+ Create course</summary>
+
+            <form class="acad-form" data-request="onCreateCourse">
+                <input type="hidden" name="organization_id"
+                       value="{{ item.organization.id }}">
+
+                <div class="acad-field">
+                    <label>Course title</label>
+                    <input type="text" name="title"
+                           maxlength="255" required>
+                </div>
+
+                <div class="acad-field">
+                    <label>Category</label>
+                    <select name="category_id" required>
+                        <option value="">Choose a category</option>
+
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="acad-field">
+                    <label>Brief description</label>
+                    <textarea name="brief" maxlength="300"
+                              rows="3"></textarea>
+                </div>
+
+                <div class="acad-field">
+                    <label>Course description</label>
+                    <textarea name="description" rows="6"></textarea>
+                </div>
+
+                <p class="acad-card-meta">
+<!--                    New courses are created as private drafts.-->
+                </p>
+
+                <button type="submit">Create course</button>
+            </form>
+        </details>
+
         <div class="acad-grid">
             {% for course in item.courses %}
             <div class="acad-card">
@@ -57,6 +102,9 @@
                     <div class="acad-actions">
                         <a href="{{ coursePage|page({ slug: course.slug }) }}">
                             View course
+                        </a>
+                        <a href="{{ courseManagementPage|page({ slug: course.slug }) }}">
+                            Manage course
                         </a>
                     </div>
                 </div>

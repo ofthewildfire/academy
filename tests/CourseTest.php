@@ -1,5 +1,6 @@
 <?php namespace NiaInteractive\Academy\Tests;
 
+
 use NiaInteractive\Academy\Classes\Visibility;
 use October\Rain\Exception\ValidationException;
 use NiaInteractive\Academy\Models\Category;
@@ -180,6 +181,75 @@ class CourseTest extends AcademyTest
         ]);
     }
 
+    public function testDescriptionIsSanitized()
+    {
+        $course = Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'description' => '<p>Hello <strong>World</strong></p><script>alert(1)</script>',
+        ]);
+
+        $description = $course->fresh()->description;
+
+        $this->assertStringContainsString('<strong>World</strong>', $description);
+        $this->assertStringNotContainsString('<script', $description);
+    }
+
+    public function testUnsafeHtmlAttributesAreRemoved()
+    {
+        $course = Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'description' => '<p onclick="alert(1)">Hello World</p>',
+        ]);
+
+        $description = $course->fresh()->description;
+
+        $this->assertStringContainsString('<p>Hello World</p>', $description);
+        $this->assertStringNotContainsString('onclick', $description);
+    }
+
+    public function testUnsafeLinksAreRemoved()
+    {
+        $course = Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'description' => '<a href="javascript:alert(1)">Unsafe</a><a href="https://example.com">Safe</a>',
+        ]);
+
+        $description = $course->fresh()->description;
+
+        $this->assertStringNotContainsString('javascript:', $description);
+        $this->assertStringContainsString('href="https://example.com"', $description);
+    }
+
+    public function testDescriptionIsSanitizedOnUpdate()
+    {
+        $course = Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'description' => '<p>Original description</p>',
+        ]);
+
+        $course->description = '<p>Updated description</p><script>alert(1)</script>';
+        $course->save();
+
+        $description = $course->fresh()->description;
+
+        $this->assertStringContainsString('<p>Updated description</p>', $description);
+        $this->assertStringNotContainsString('<script', $description);
+    }
+
+    public function testDescriptionCanBeNull()
+    {
+        $course = Course::create([
+            'title' => 'Example Course',
+            'category_id' => $this->category->id,
+            'description' => null,
+        ]);
+
+        $this->assertNull($course->fresh()->description);
+    }
 
 
 }

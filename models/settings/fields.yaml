@@ -29,3 +29,18 @@ fields:
         type: dropdown
         emptyOption: Use the default (login)
         comment: The page where a visitor signs in.
+    facilitator_dashboard_page:
+        label: Facilitator dashboard page
+        type: dropdown
+        emptyOption: Use the default (manage)
+        comment: Dashboard where facilitators manage their organizations and courses.
+    course_management_page:
+        label: Course management page
+        type: dropdown
+        emptyOption: Use the default (manage-course)
+        comment: The page where facilitators manage an individual course.
+    allowed_embed_domains:
+        label: Allowed embed domains
+        type: textarea
+        size: small
+        comment: Enter one hostname per line. Only HTTPS embeds from these exact hostnames are allowed.
