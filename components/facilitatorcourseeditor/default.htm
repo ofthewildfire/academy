@@ -25,10 +25,10 @@
             <p>Manage course information and descriptions.</p>
         </a>
 
-        <div class="acad-management-block">
+        <a class="acad-management-block" href="#course-curriculum">
             <h3>Sections and lessons</h3>
             <p>Manage course structure and learning materials.</p>
-        </div>
+        </a>
 
         <div class="acad-management-block">
             <h3>Enrollments</h3>
@@ -80,6 +80,95 @@
         </form>
     </section>
 
+    <section id="course-curriculum" class="acad-management-panel">
+        <h2>Sections and lessons</h2>
+
+        {% for item in curriculum %}
+        <div>
+            <h3>{{ item.node.title|e }}</h3>
+
+            <p class="acad-card-meta">
+                {{ item.node.type|capitalize }}
+                |
+                {{ item.node.is_active ? 'Active' : 'Archived' }}
+            </p>
+
+            <details>
+                <summary>Edit {{ item.node.type }}</summary>
+
+                {% partial __SELF__ ~ '::nodeform' node=item.node %}
+            </details>
+
+            {% if item.node.type == 'section' %}
+            <ul>
+                {% for lesson in item.children %}
+                <li>
+                    {{ lesson.title|e }}
+                    |
+                    {{ lesson.is_active ? 'Active' : 'Archived' }}
+
+                    <details>
+                        <summary>Edit lesson</summary>
+
+                        {% partial __SELF__ ~ '::nodeform' node=lesson %}
+                    </details>
+                </li>
+                {% else %}
+                <li>No lessons in this section.</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>This course has no sections or lessons yet.</p>
+        {% endfor %}
+
+        <h3>Add a section</h3>
+
+        <form class="acad-form" data-request="onCreateNode">
+            <input type="hidden" name="type" value="section">
+
+            <div class="acad-field">
+                <label for="section-title">Section title</label>
+                <input id="section-title" type="text" name="title"
+                       maxlength="255" required>
+            </div>
+
+            <button type="submit">Add section</button>
+        </form>
+
+        <h3>Add a lesson</h3>
+
+        <form class="acad-form" data-request="onCreateNode">
+            <input type="hidden" name="type" value="lesson">
+
+            <div class="acad-field">
+                <label for="lesson-title">Lesson title</label>
+                <input id="lesson-title" type="text" name="title"
+                       maxlength="255" required>
+            </div>
+
+            <div class="acad-field">
+                <label for="lesson-parent">Section</label>
+
+                <select id="lesson-parent" name="parent_id">
+                    <option value="">Standalone lesson</option>
+
+                    {% for item in curriculum %}
+                    {% if item.node.type == 'section' %}
+                    <option value="{{ item.node.id }}">
+                        {{ item.node.title|e }}
+                        {{ item.node.is_active ? '' : '(Archived)' }}
+                    </option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Add lesson</button>
+        </form>
+    </section>
+
     <section id="course-settings" class="acad-management-panel">
         <h2>Course settings</h2>
 
@@ -99,6 +188,7 @@
 
             <button type="submit">Save visibility</button>
         </form>
+
         <div class="acad-status-settings">
             <h3>Course status</h3>
 

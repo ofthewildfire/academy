@@ -11,6 +11,8 @@ use NiaInteractive\Academy\Classes\Users;
 use NiaInteractive\Academy\Classes\Pages;
 use NiaInteractive\Academy\Models\Course;
 use NiaInteractive\Academy\Models\Category;
+use NiaInteractive\Academy\Classes\CourseOutline;
+
 
 class FacilitatorCourseEditor extends ComponentBase
 {
@@ -42,6 +44,10 @@ class FacilitatorCourseEditor extends ComponentBase
         $this->page['categories'] = $canManage
             ? Category::orderBy('name')->get()
             : [];
+
+        $this->page['curriculum'] = $canManage
+            ? (new CourseOutline($course))->curriculum()
+            : collect();
 
         $this->page['loginPage'] = Pages::name('login_page');
         $this->page['dashboardPage'] = Pages::name('facilitator_dashboard_page');
@@ -113,6 +119,87 @@ class FacilitatorCourseEditor extends ComponentBase
         $course = $this->resolveCourseForAction($userId);
 
         (new FacilitatorCourseManager)->restore($userId, $course->id);
+
+        return redirect()->refresh();
+    }
+
+    public function onCreateNode()
+    {
+        $userId = Users::currentId();
+        $course = $this->resolveCourseForAction($userId);
+
+        (new FacilitatorCourseManager)->createNode(
+            $userId,
+            $course->id,
+            [
+                'title' => post('title'),
+                'type' => post('type'),
+                'parent_id' => post('parent_id'),
+            ]
+        );
+
+        return redirect()->refresh();
+    }
+    public function onUpdateNode()
+    {
+        $userId = Users::currentId();
+        $course = $this->resolveCourseForAction($userId);
+
+        $data = post();
+        $fields = array_intersect_key(
+            $data,
+            array_flip(['title', 'brief', 'content'])
+        );
+
+        (new FacilitatorCourseManager)->updateNode(
+            $userId,
+            $course->id,
+            post('node_id'),
+            $fields
+        );
+
+        return redirect()->refresh();
+    }
+
+    public function onArchiveNode()
+    {
+        $userId = Users::currentId();
+        $course = $this->resolveCourseForAction($userId);
+
+        (new FacilitatorCourseManager)->archiveNode(
+            $userId,
+            $course->id,
+            post('node_id')
+        );
+
+        return redirect()->refresh();
+    }
+
+    public function onRestoreNode()
+    {
+        $userId = Users::currentId();
+        $course = $this->resolveCourseForAction($userId);
+
+        (new FacilitatorCourseManager)->restoreNode(
+            $userId,
+            $course->id,
+            post('node_id')
+        );
+
+        return redirect()->refresh();
+    }
+
+    public function onMoveNode()
+    {
+        $userId = Users::currentId();
+        $course = $this->resolveCourseForAction($userId);
+
+        (new FacilitatorCourseManager)->moveNode(
+            $userId,
+            $course->id,
+            post('node_id'),
+            post('direction')
+        );
 
         return redirect()->refresh();
     }

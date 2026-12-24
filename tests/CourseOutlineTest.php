@@ -88,4 +88,43 @@ class CourseOutlineTest extends AcademyTest
         $this->assertEquals(['Welcome', 'A', 'B', 'Wrap up'], $outline->lessons()->pluck('title')->all());
         $this->assertEquals('Wrap up', $outline->next($this->b)->title);
     }
+
+    public function testCurriculumReturnsRootNodesInOrder()
+    {
+        $curriculum = $this->outline()->curriculum();
+
+        $this->assertEquals(
+            ['Welcome', 'Week 1', 'Week 2', 'Wrap up', 'Hidden', 'Week 3 empty'],
+            $curriculum->pluck('node.title')->all()
+        );
+    }
+
+    public function testCurriculumIncludesArchivedChildren()
+    {
+        $curriculum = $this->outline()->curriculum();
+
+        $section = $curriculum->firstWhere('node.title', 'Week 1');
+
+        $this->assertEquals(
+            ['A', 'B', 'C archived'],
+            $section['children']->pluck('title')->all()
+        );
+    }
+
+    public function testCurriculumIncludesArchivedSections()
+    {
+        $this->week2->is_active = false;
+        $this->week2->save();
+
+        $curriculum = $this->outline()->curriculum();
+
+        $section = $curriculum->firstWhere('node.title', 'Week 2');
+
+        $this->assertFalse((bool) $section['node']->is_active);
+
+        $this->assertEquals(
+            ['D'],
+            $section['children']->pluck('title')->all()
+        );
+    }
 }

@@ -79,4 +79,23 @@ class CourseOutline
 
         return $lessons->get($position + $step);
     }
+
+    public function curriculum()
+    {
+        $nodes = Node::where('course_id', $this->course->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $childrenOf = $nodes->whereNotNull('parent_id')
+            ->groupBy('parent_id');
+
+        return $nodes->whereNull('parent_id')
+            ->map(function ($node) use ($childrenOf) {
+                return [
+                    'node' => $node,
+                    'children' => $childrenOf->get($node->id, collect()),
+                ];
+            })->values();
+    }
 }
