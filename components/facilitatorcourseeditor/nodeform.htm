@@ -1,0 +1,73 @@
+<form class="acad-form" data-request="onUpdateNode">
+    <input type="hidden" name="node_id" value="{{ node.id }}">
+
+    <div class="acad-field">
+        <label for="node-title-{{ node.id }}">Title</label>
+
+        <input id="node-title-{{ node.id }}"
+               type="text"
+               name="title"
+               value="{{ node.title|e('html_attr') }}"
+               maxlength="255"
+               required>
+    </div>
+
+    <div class="acad-field">
+        <label for="node-brief-{{ node.id }}">Brief description</label>
+
+        <textarea id="node-brief-{{ node.id }}"
+                  name="brief"
+                  rows="3">{{ node.brief|e }}</textarea>
+    </div>
+
+    {% if node.type == 'lesson' %}
+    <div class="acad-field">
+        <label for="node-content-{{ node.id }}">Lesson content (HTML)</label>
+
+        <textarea id="node-content-{{ node.id }}"
+                  name="content"
+                  rows="12">{{ node.content|e }}</textarea>
+    </div>
+    {% endif %}
+
+    <button type="submit">Save changes</button>
+</form>
+
+
+{% if node.is_active %}
+<form class="acad-form"
+      data-request="onArchiveNode"
+      data-request-confirm="Are you sure you want to archive this content?">
+
+    <input type="hidden" name="node_id" value="{{ node.id }}">
+
+    <button type="submit">
+        Archive {{ node.type }}
+    </button>
+</form>
+{% else %}
+<form class="acad-form"
+      data-request="onRestoreNode"
+      data-request-confirm="Are you sure you want to restore this content?">
+
+    <input type="hidden" name="node_id" value="{{ node.id }}">
+
+    <button type="submit">
+        Restore {{ node.type }}
+    </button>
+</form>
+{% endif %}
+
+<form class="acad-form" data-request="onMoveNode">
+    <input type="hidden" name="node_id" value="{{ node.id }}">
+    <input type="hidden" name="direction" value="up">
+
+    <button type="submit">↑ Move up</button>
+</form>
+
+<form class="acad-form" data-request="onMoveNode">
+    <input type="hidden" name="node_id" value="{{ node.id }}">
+    <input type="hidden" name="direction" value="down">
+
+    <button type="submit">↓ Move down</button>
+</form>
