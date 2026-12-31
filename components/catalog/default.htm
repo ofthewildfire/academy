@@ -4,7 +4,7 @@
     {% for group in groups %}
     <section class="acad-section">
         <h2 class="acad-section-title">
-            <a href="{{ 'category'|page({ slug: group.category.slug }) }}">{{ group.category.name }}</a>
+            <a href="{{ 'category'|page({ slug: group.category.slug }) }}">{{ group.category.display_name }}</a>
         </h2>
 
         <div class="acad-grid">

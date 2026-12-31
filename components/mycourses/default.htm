@@ -27,7 +27,7 @@
                 </div>
                 <span class="acad-info" title="{{ item.course.brief }}"></span>
                 {% if category %}
-                <span class="acad-tag">{% if category.code %}{{ category.code }}- {% endif %}{{ category.name }}</span>
+                <span class="acad-tag">{{ group.category.display_name }}</span>
                 {% endif %}
             </div>
             <div class="acad-card-body">

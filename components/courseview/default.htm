@@ -14,7 +14,7 @@
                 {% endif %}
             </div>
             {% if category %}
-            <span class="acad-tag">{% if category.code %}{{ category.code }}- {% endif %}{{ category.name }}</span>
+            <span class="acad-tag">{{ group.category.display_name }}</span>
             {% endif %}
         </div>
 

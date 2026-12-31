@@ -38,6 +38,8 @@ class Category extends Model
 
     public function getDisplayNameAttribute(): string
     {
-        return trim($this->code . ' - ' . $this->name);
+        return $this->code !== null && trim($this->code) !== ''
+            ? $this->code . ' - ' . $this->name
+            : $this->name;
     }
 }

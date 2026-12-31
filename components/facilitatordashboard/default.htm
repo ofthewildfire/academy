@@ -38,7 +38,7 @@
 
                         {% for category in categories %}
                         <option value="{{ category.id }}">
-                            {{ category.name }}
+                            {{ category.display_name }}
                         </option>
                         {% endfor %}
                     </select>
@@ -80,7 +80,7 @@
                     </span>
 
                     <span class="acad-tag">
-                        {{ course.category.name }}
+                        {{ course.category.display_name }}
                     </span>
                 </div>
 
