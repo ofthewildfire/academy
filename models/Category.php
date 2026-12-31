@@ -35,4 +35,9 @@ class Category extends Model
     public $attachOne = [
       'category_poster' => ['\System\Models\File']
     ];
+
+    public function getDisplayNameAttribute(): string
+    {
+        return trim($this->code . ' - ' . $this->name);
+    }
 }

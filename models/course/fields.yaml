@@ -17,7 +17,7 @@ fields:
     category:
         label: Category
         type: relation
-        nameFrom: name
+        nameFrom: display_name
         span: left
         required: true
     organization:
