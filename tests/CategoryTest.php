@@ -54,4 +54,29 @@ class CategoryTest extends AcademyTest
 
         Category::create(['name' => 'Long code', 'code' => '12345678901']);
     }
+
+    public function testDisplayNameIncludesCodeWhenPresent()
+    {
+        $category = new Category([
+            'name' => 'Political Education',
+            'code' => '000',
+        ]);
+
+        $this->assertEquals(
+            '000 - Political Education',
+            $category->display_name
+        );
+    }
+
+    public function testDisplayNameUsesNameWhenCodeIsMissing()
+    {
+        $category = new Category([
+            'name' => 'Political Education',
+        ]);
+
+        $this->assertEquals(
+            'Political Education',
+            $category->display_name
+        );
+    }
 }

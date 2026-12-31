@@ -58,7 +58,7 @@
                     {% for category in categories %}
                     <option value="{{ category.id }}"
                             {{ category.id == course.category_id ? 'selected' : '' }}>
-                    {{ category.name }}
+                    {{ category.display_name }}
                     </option>
                     {% endfor %}
                 </select>
